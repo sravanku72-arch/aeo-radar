@@ -1,26 +1,221 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  accent-color: #2dd4bf;
+  scrollbar-color: #475569 #0b0f17;
+
+  --bg-canvas: #06080d;
+  --bg-surface: #0d111a;
+  --bg-elevated: #141a26;
+  --bg-panel: #090c13;
+
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-control: rgba(255, 255, 255, 0.18);
+  --border-strong: rgba(255, 255, 255, 0.28);
+
+  --text-primary: #f4f6fa;
+  --text-secondary: #cbd5e1;
+  --text-muted: #a8b3c7;
+
+  --accent-signal: #2dd4bf;
+  --accent-signal-soft: color-mix(in oklab, #2dd4bf 14%, transparent);
+  --accent-warn: #fbbf24;
+  --accent-danger: #fb7185;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: rgba(45, 212, 191, 0.28);
+  color: #f0fdfa;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural grid backdrop */
+.bg-instrument-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 64px -28px rgba(0, 0, 0, 0.85);
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-control);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 28px 70px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* Subtle radar sweep animation (respects reduced motion) */
+@keyframes radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.radar-sweep {
+  animation: radar-spin 18s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep {
+    animation: none;
+  }
+}
+
+/* Accessible visually-hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Validate input after interaction (:user-invalid / :user-valid) */
+.error-msg {
+  display: none;
+}
+
+:is(.aeo-input:user-invalid, .aeo-input.user-invalid-fallback) {
+  border-color: rgba(251, 113, 133, 0.85);
+  background-color: rgba(136, 19, 55, 0.18);
+}
+
+:is(.aeo-input:user-invalid, .aeo-input.user-invalid-fallback) ~ .error-msg {
+  display: flex;
+}
+
+.aeo-input:user-valid {
+  border-color: rgba(45, 212, 191, 0.65);
+}
+
+/* Accessible tabs with CSS Anchor Positioning animated border underline */
+.aeo-tablist {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.aeo-tablist::before {
+  content: "";
+  position: absolute;
+  position-anchor: --active-fix-tab;
+  inset-block-end: 0;
+  inset-inline-start: anchor(self-start);
+  inset-inline-end: anchor(self-end);
+  border-block-end: 2px solid var(--accent-signal);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aeo-tablist::before {
+    transition: inset 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.aeo-tab {
+  position: relative;
+  flex: none;
+  padding: 0.75rem 1.125rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.aeo-tab:hover {
+  color: var(--text-primary);
+}
+
+.aeo-tab:focus-visible {
+  outline: 2px solid var(--accent-signal);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.aeo-tab[aria-selected="true"] {
+  color: #ffffff;
+  anchor-name: --active-fix-tab;
+}
+
+@supports not (position-anchor: --active-fix-tab) {
+  .aeo-tablist::before {
+    content: none;
+  }
+
+  .aeo-tab[aria-selected="true"] {
+    border-block-end: 2px solid var(--accent-signal);
+  }
+}
+
+/* Forced Colors Mode (High Contrast) support */
+@media (forced-colors: active) {
+  .surface-card,
+  .surface-elevated {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .aeo-tablist::before,
+  .aeo-tab[aria-selected="true"] {
+    border-block-end-color: Highlight;
+  }
+}
+
+/* Native modal <dialog> scroll containment & backdrop (modern-web-guidance: dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(4, 6, 10, 0.78);
+  backdrop-filter: blur(6px);
 }
