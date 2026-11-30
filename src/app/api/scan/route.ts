@@ -42,6 +42,75 @@ function setCachedResult(key: string, result: AeoScanResult) {
   scanCache.set(key, { result, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
+function getSupabaseHeaders(serviceKey: string, extra?: Record<string, string>) {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    apikey: serviceKey,
+    ...extra,
+  };
+  if (serviceKey.startsWith("eyJ")) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
+}
+
+async function recordAndFetchHistory(result: AeoScanResult): Promise<AeoScanResult["history"]> {
+  const url = process.env.SUPABASE_URL?.trim().replace(/\/$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !serviceKey) return undefined;
+
+  try {
+    // 1. Fetch previous scans for this hostname (most recent first)
+    const prevRes = await fetch(
+      `${url}/rest/v1/aeo_scans?hostname=eq.${encodeURIComponent(result.hostname)}&select=overall_score,grade,created_at&order=created_at.desc&limit=20`,
+      {
+        headers: getSupabaseHeaders(serviceKey),
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+
+    let history: AeoScanResult["history"] = undefined;
+    if (prevRes.ok) {
+      const rows = (await prevRes.json()) as Array<{
+        overall_score: number;
+        grade: string;
+        created_at: string;
+      }>;
+      if (rows.length > 0) {
+        const prev = rows[0];
+        history = {
+          previousScore: prev.overall_score,
+          previousGrade: prev.grade,
+          previousScannedAt: prev.created_at,
+          delta: result.overallScore - prev.overall_score,
+          totalScans: rows.length + 1,
+        };
+      }
+    }
+
+    // 2. Insert current scan snapshot
+    await fetch(`${url}/rest/v1/aeo_scans`, {
+      method: "POST",
+      headers: getSupabaseHeaders(serviceKey, { Prefer: "return=minimal" }),
+      body: JSON.stringify({
+        hostname: result.hostname,
+        overall_score: result.overallScore,
+        grade: result.grade,
+        discovery_score: result.layerScores.discovery.score,
+        parsability_score: result.layerScores.parsability.score,
+        capability_score: result.layerScores.capability.score,
+      }),
+      signal: AbortSignal.timeout(4000),
+    }).catch(() => {
+      // Non-blocking if table isn't created yet
+    });
+
+    return history;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
@@ -80,9 +149,12 @@ export async function POST(request: Request) {
     }
 
     const result = await runAeoScan(normalized.toString());
-    setCachedResult(cacheKey, result);
+    const history = await recordAndFetchHistory(result);
+    const enriched: AeoScanResult = history ? { ...result, history } : result;
 
-    return NextResponse.json(result, {
+    setCachedResult(cacheKey, enriched);
+
+    return NextResponse.json(enriched, {
       status: 200,
       headers: { "X-AEO-Cache": "MISS" },
     });

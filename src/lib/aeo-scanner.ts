@@ -49,6 +49,13 @@ export interface AeoScanResult {
     llmsTxt: string;
     jsonLd: string;
   };
+  history?: {
+    previousScore: number;
+    previousGrade: string;
+    previousScannedAt: string;
+    delta: number;
+    totalScans: number;
+  };
 }
 
 const AI_CRAWLERS = [

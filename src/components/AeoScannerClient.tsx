@@ -29,8 +29,12 @@ import {
   X,
   Share2,
   Mail,
+  RefreshCw,
+  TrendingUp,
+  Swords,
 } from "lucide-react";
 import type { AeoScanResult, AuditCheck, CheckStatus, CrawlerRule } from "@/lib/aeo-scanner";
+import type { CitationGapResponse } from "@/app/api/citation-gap/route";
 
 const SAMPLE_DOMAINS = ["stripe.com", "vercel.com", "anthropic.com", "linear.app"];
 
@@ -395,6 +399,14 @@ export default function AeoScannerClient() {
   const [leadSubmitting, setLeadSubmitting] = useState(false);
   const [leadError, setLeadError] = useState<string | null>(null);
   const [leadSuccess, setLeadSuccess] = useState<string | null>(null);
+  const [checkoutBanner, setCheckoutBanner] = useState<"success" | "canceled" | null>(null);
+
+  // Pillar 2: Live Competitor Citation Gap Analyzer state
+  const [competitorInput, setCompetitorInput] = useState("");
+  const [customPrompt, setCustomPrompt] = useState("");
+  const [gapLoading, setGapLoading] = useState(false);
+  const [gapError, setGapError] = useState<string | null>(null);
+  const [gapResult, setGapResult] = useState<CitationGapResponse | null>(null);
 
   // Sticky bottom bar state (P1-2)
   const [scorecardPassed, setScorecardPassed] = useState(false);
@@ -466,16 +478,22 @@ export default function AeoScannerClient() {
     };
   }, []);
 
-  // Auto-run shared report URL (?url=stripe.com) on initial load
+  // Auto-run shared report URL (?url=stripe.com) and detect Stripe checkout return (?checkout=success)
   useEffect(() => {
     if (hasAutoScannedRef.current) return;
-    const param = new URLSearchParams(window.location.search).get("url")?.trim();
-    if (!param) return;
+    const params = new URLSearchParams(window.location.search);
+    const checkoutState = params.get("checkout");
+    const param = params.get("url")?.trim();
     hasAutoScannedRef.current = true;
 
     const timer = setTimeout(() => {
-      setUrlInput(param);
-      void executeScan(param, false);
+      if (checkoutState === "success" || checkoutState === "canceled") {
+        setCheckoutBanner(checkoutState);
+      }
+      if (param) {
+        setUrlInput(param);
+        void executeScan(param, false);
+      }
     }, 0);
     return () => clearTimeout(timer);
   }, []);
@@ -526,11 +544,13 @@ export default function AeoScannerClient() {
     }, 300);
   }
 
-  async function executeScan(targetUrl: string, syncHistory = true) {
+  async function executeScan(targetUrl: string, syncHistory = true, fresh = false) {
     setLoading(true);
     setApiError(null);
     setProbeStep(0);
     setStickyDismissed(false);
+    setGapResult(null);
+    setGapError(null);
     setLiveAnnouncement(`Scanning ${targetUrl} for AI search readiness.`);
 
     const stepInterval = setInterval(() => {
@@ -541,7 +561,7 @@ export default function AeoScannerClient() {
       const res = await fetch("/api/scan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: targetUrl }),
+        body: JSON.stringify({ url: targetUrl, fresh }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -595,7 +615,27 @@ export default function AeoScannerClient() {
     e.preventDefault();
     setLeadSubmitting(true);
     setLeadError(null);
+    const billingMode = annualBilling ? "annual" : "monthly";
     try {
+      // 1. Try Stripe Checkout first (when Stripe keys + Price IDs are configured in Vercel)
+      const checkoutRes = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: leadEmail,
+          domain: leadDomain,
+          plan: selectedPlan,
+          billing: billingMode,
+        }),
+      });
+      const checkoutData = await checkoutRes.json();
+      if (checkoutRes.ok && checkoutData.url) {
+        track("checkout_started", { plan: selectedPlan, billing: billingMode });
+        window.location.href = checkoutData.url;
+        return;
+      }
+
+      // 2. Graceful fallback to Supabase + Resend waitlist while Stripe is not yet configured
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -603,7 +643,7 @@ export default function AeoScannerClient() {
           email: leadEmail,
           domain: leadDomain,
           plan: selectedPlan,
-          billing: annualBilling ? "annual" : "monthly",
+          billing: billingMode,
           score: result?.overallScore,
         }),
       });
@@ -615,7 +655,7 @@ export default function AeoScannerClient() {
       setLeadEmail("");
       track("lead_submitted", {
         plan: selectedPlan,
-        billing: annualBilling ? "annual" : "monthly",
+        billing: billingMode,
       });
       setLiveAnnouncement(data.message || "Early access request saved.");
     } catch (err) {
@@ -636,6 +676,39 @@ export default function AeoScannerClient() {
       setTimeout(() => setShareCopied(false), 2000);
     } catch {
       // Ignore if clipboard unavailable
+    }
+  }
+
+  async function handleCitationGapSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!result || !competitorInput.trim()) return;
+    setGapLoading(true);
+    setGapError(null);
+    try {
+      const prompts = customPrompt.trim() ? [customPrompt.trim()] : undefined;
+      const res = await fetch("/api/citation-gap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          domain: result.hostname,
+          competitor: competitorInput.trim(),
+          prompts,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Citation gap check failed.");
+      }
+      setGapResult(data as CitationGapResponse);
+      track("citation_gap_completed", {
+        domain: result.hostname,
+        competitor: data.competitor,
+        lostCount: data.summary?.lostCount ?? 0,
+      });
+    } catch (err) {
+      setGapError(err instanceof Error ? err.message : "Citation gap check failed.");
+    } finally {
+      setGapLoading(false);
     }
   }
 
@@ -846,6 +919,39 @@ export default function AeoScannerClient() {
       </header>
 
       <main className={`flex-1 ${showStickyBar ? "pb-24" : ""}`}>
+        {checkoutBanner && (
+          <div
+            role="status"
+            className={`border-b px-4 sm:px-6 py-3 ${
+              checkoutBanner === "success"
+                ? "border-teal-400/35 bg-teal-500/12 text-teal-100"
+                : "border-amber-400/35 bg-amber-500/12 text-amber-100"
+            }`}
+          >
+            <div className="mx-auto max-w-6xl flex items-center justify-between gap-3 text-sm">
+              <div className="flex items-center gap-2">
+                {checkoutBanner === "success" ? (
+                  <CheckCircle2 className="h-4 w-4 text-teal-300 shrink-0" aria-hidden="true" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 text-amber-300 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {checkoutBanner === "success"
+                    ? "Subscription active! Welcome to AEO Radar — check your inbox for your receipt and monitoring setup."
+                    : "Checkout was canceled — no charge was made. You can restart anytime below."}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCheckoutBanner(null)}
+                aria-label="Dismiss checkout notice"
+                className="rounded-md p-1 hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
         {/* Hero + Command Bar (P2-2: consistent 64px vertical scale) */}
         <section
           id="scanner"
@@ -1184,24 +1290,65 @@ export default function AeoScannerClient() {
                       <span className={`text-xs font-mono font-semibold uppercase tracking-wider ${getScoreVerdict(result.overallScore).tone}`}>
                         {getScoreVerdict(result.overallScore).label}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => void copyShareLink(result.hostname)}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.06] px-2.5 py-1 text-xs font-mono font-medium text-slate-200 hover:border-teal-400/50 hover:text-teal-200 transition-colors cursor-pointer"
-                      >
-                        {shareCopied ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-teal-300" aria-hidden="true" />
-                            Link Copied
-                          </>
-                        ) : (
-                          <>
-                            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            Share Report
-                          </>
-                        )}
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => void executeScan(result.hostname, true, true)}
+                          title="Re-scan live to verify deployed fixes"
+                          className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-xs font-mono font-medium text-slate-200 hover:border-teal-400/50 hover:text-teal-200 disabled:opacity-50 transition-colors cursor-pointer"
+                        >
+                          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+                          Re-scan
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void copyShareLink(result.hostname)}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.06] px-2.5 py-1 text-xs font-mono font-medium text-slate-200 hover:border-teal-400/50 hover:text-teal-200 transition-colors cursor-pointer"
+                        >
+                          {shareCopied ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 text-teal-300" aria-hidden="true" />
+                              Link Copied
+                            </>
+                          ) : (
+                            <>
+                              <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              Share Report
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
+
+                    {/* Pillar 3: Measurable Before -> After delta from Supabase scan history */}
+                    {result.history && (
+                      <div className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-white/[0.05] px-2.5 py-1 text-xs font-mono text-slate-200 tabular-nums">
+                        <TrendingUp
+                          className={`h-3.5 w-3.5 ${
+                            result.history.delta > 0
+                              ? "text-teal-300"
+                              : result.history.delta < 0
+                                ? "text-rose-300"
+                                : "text-slate-300"
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {result.history.delta > 0 ? (
+                          <span className="text-teal-200">
+                            +{result.history.delta} pts since last scan (was {result.history.previousScore})
+                          </span>
+                        ) : result.history.delta < 0 ? (
+                          <span className="text-rose-200">
+                            {result.history.delta} pts since last scan (was {result.history.previousScore})
+                          </span>
+                        ) : (
+                          <span>
+                            Unchanged from {result.history.previousScore} · {result.history.totalScans} scans tracked
+                          </span>
+                        )}
+                      </div>
+                    )}
 
                     {/* P0-1: Favicon + single-line truncated 20px domain with tooltip */}
                     <div className="mt-1.5 flex items-center justify-center sm:justify-start gap-2 min-w-0">
@@ -1840,6 +1987,185 @@ export default function AeoScannerClient() {
                     )}
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* Pillar 2: Live Competitor Citation Gap Analyzer */}
+            <div
+              id="citation-gap"
+              className="surface-card rounded-2xl overflow-hidden border-teal-400/25 scroll-mt-24"
+            >
+              <div className="border-b border-white/[0.09] px-5 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-teal-300">
+                    <Swords className="h-3.5 w-3.5" aria-hidden="true" />
+                    Competitor Citation Gap Analysis · Live AI Probe
+                  </div>
+                  <h3 className="mt-1 text-lg font-semibold text-white">
+                    See where AI answers cite a competitor instead of {result.hostname}
+                  </h3>
+                  <p className="text-[13px] sm:text-sm text-slate-300 mt-0.5">
+                    Enter a competitor domain to run live web-grounded buyer prompts and uncover lost AI citations.
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-5 sm:p-6 space-y-5">
+                <form onSubmit={handleCitationGapSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                  <div className="md:col-span-4 space-y-1.5">
+                    <label
+                      htmlFor="competitor-domain-input"
+                      className="block text-xs font-mono font-medium uppercase tracking-wider text-slate-200"
+                    >
+                      Competitor Domain
+                    </label>
+                    <input
+                      id="competitor-domain-input"
+                      type="text"
+                      required
+                      placeholder="e.g. adyen.com or ahrefs.com"
+                      value={competitorInput}
+                      onChange={(e) => setCompetitorInput(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-[#06080d] px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25"
+                    />
+                  </div>
+
+                  <div className="md:col-span-5 space-y-1.5">
+                    <label
+                      htmlFor="custom-buyer-prompt"
+                      className="block text-xs font-mono font-medium uppercase tracking-wider text-slate-200"
+                    >
+                      Buyer-Intent Prompt <span className="text-slate-400 normal-case">(optional)</span>
+                    </label>
+                    <input
+                      id="custom-buyer-prompt"
+                      type="text"
+                      placeholder="Leave blank to auto-test 3 buyer comparison prompts"
+                      value={customPrompt}
+                      onChange={(e) => setCustomPrompt(e.target.value)}
+                      className="w-full rounded-xl border border-white/15 bg-[#06080d] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25"
+                    />
+                  </div>
+
+                  <div className="md:col-span-3">
+                    <button
+                      type="submit"
+                      disabled={gapLoading || !competitorInput.trim()}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-teal-300 disabled:opacity-60 transition-colors cursor-pointer"
+                    >
+                      {gapLoading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          Checking AI…
+                        </>
+                      ) : (
+                        <>
+                          <Search className="h-4 w-4" aria-hidden="true" />
+                          Check Citation Gap
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+
+                {gapError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-rose-400/40 bg-rose-950/35 px-4 py-3 text-sm text-rose-100 flex items-start gap-2.5"
+                  >
+                    <XCircle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{gapError}</span>
+                  </div>
+                )}
+
+                {gapResult && (
+                  <div className="space-y-4">
+                    {/* Summary KPI strip */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="rounded-xl border border-white/[0.09] bg-[#090c13] p-4">
+                        <p className="text-xs font-mono uppercase text-slate-300">Your Citations</p>
+                        <p className="mt-1 text-2xl font-bold font-mono text-teal-300 tabular-nums">
+                          {gapResult.summary.youCitedCount}/{gapResult.summary.totalPrompts}
+                        </p>
+                        <p className="text-xs text-slate-300 truncate">{gapResult.domain}</p>
+                      </div>
+                      <div className="rounded-xl border border-white/[0.09] bg-[#090c13] p-4">
+                        <p className="text-xs font-mono uppercase text-slate-300">Competitor Citations</p>
+                        <p className="mt-1 text-2xl font-bold font-mono text-white tabular-nums">
+                          {gapResult.summary.competitorCitedCount}/{gapResult.summary.totalPrompts}
+                        </p>
+                        <p className="text-xs text-slate-300 truncate">{gapResult.competitor}</p>
+                      </div>
+                      <div className="rounded-xl border border-rose-400/25 bg-rose-500/[0.07] p-4">
+                        <p className="text-xs font-mono uppercase text-rose-200">Lost Prompts</p>
+                        <p className="mt-1 text-2xl font-bold font-mono text-rose-300 tabular-nums">
+                          {gapResult.summary.lostCount}
+                        </p>
+                        <p className="text-xs text-slate-200">Competitor cited, you missing</p>
+                      </div>
+                    </div>
+
+                    {/* Per-prompt live AI answers + sources */}
+                    <div className="space-y-3">
+                      {gapResult.results.map((item) => (
+                        <article
+                          key={item.prompt}
+                          className="rounded-xl border border-white/[0.09] bg-[#090c13] p-4 space-y-2.5"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <h4 className="text-sm font-semibold text-white">“{item.prompt}”</h4>
+                            {item.verdict === "lost" ? (
+                              <span className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/15 px-2.5 py-1 text-xs font-mono font-semibold text-rose-200 ring-1 ring-rose-400/35">
+                                <XCircle className="h-3.5 w-3.5 text-rose-300" aria-hidden="true" />
+                                LOST · Competitor Cited
+                              </span>
+                            ) : item.verdict === "won" ? (
+                              <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-500/15 px-2.5 py-1 text-xs font-mono font-semibold text-teal-200 ring-1 ring-teal-400/35">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-teal-300" aria-hidden="true" />
+                                WON · You Cited
+                              </span>
+                            ) : item.verdict === "tied" ? (
+                              <span className="inline-flex items-center gap-1.5 rounded-md bg-sky-500/15 px-2.5 py-1 text-xs font-mono font-semibold text-sky-200 ring-1 ring-sky-400/35">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+                                TIED · Both Cited
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/15 px-2.5 py-1 text-xs font-mono font-semibold text-amber-200 ring-1 ring-amber-400/35">
+                                <AlertTriangle className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                                NOT CITED
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="text-[13px] text-slate-200 leading-relaxed">{item.excerpt}</p>
+
+                          {item.sources.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <span className="text-xs font-mono text-slate-400">Sources:</span>
+                              {item.sources.map((src) => (
+                                <a
+                                  key={src.url}
+                                  href={src.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-md border border-white/12 bg-white/[0.04] px-2 py-0.5 text-xs font-mono text-sky-200 hover:border-teal-400/40 hover:text-teal-200 transition-colors max-w-[220px] truncate"
+                                  title={src.url}
+                                >
+                                  <span className="truncate">{src.title}</span>
+                                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                        </article>
+                      ))}
+                    </div>
+
+                    <p className="text-xs font-mono text-slate-400">
+                      Engine: {gapResult.engine} · Upgrade to Starter for weekly automated tracking across ChatGPT, Perplexity, Claude &amp; Gemini.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
