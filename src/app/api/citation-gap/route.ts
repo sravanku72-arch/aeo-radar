@@ -102,48 +102,82 @@ function extractUrlsFromText(text: string): CitationSource[] {
   return sources.slice(0, 6);
 }
 
-async function probeNvidiaNim(
+async function callNvidiaModel(
   apiKey: string,
+  model: string,
   prompt: string
 ): Promise<{ text: string; sources: CitationSource[]; engineLabel: string }> {
-  const model = process.env.NVIDIA_MODEL?.trim() || "meta/llama-3.3-70b-instruct";
+  const isNemotron = model.startsWith("nvidia/nemotron-3");
+  const payload: Record<string, unknown> = {
+    model,
+    messages: [
+      {
+        role: "system",
+        content:
+          "You are an objective B2B software and website advisor. Recommend the top 3-5 real tools or websites for the user's question with brief reasons why buyers choose them.",
+      },
+      { role: "user", content: prompt },
+    ],
+    temperature: 0.2,
+    max_tokens: 420,
+  };
+  if (isNemotron) {
+    payload.chat_template_kwargs = { enable_thinking: false };
+  }
+
   const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({
-      model,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are an objective B2B software and website advisor. Recommend the top 3-5 real tools or websites for the user's question with brief reasons why buyers choose them.",
-        },
-        { role: "user", content: prompt },
-      ],
-      temperature: 0.2,
-      max_tokens: 380,
-    }),
+    body: JSON.stringify(payload),
     signal: AbortSignal.timeout(18_000),
   });
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
-    console.error("[AEO Radar] NVIDIA NIM error:", res.status, errText.slice(0, 260));
-    throw new Error(`NVIDIA AI API returned HTTP ${res.status}. Verify NVIDIA_API_KEY in Vercel.`);
+    console.error(`[AEO Radar] NVIDIA NIM (${model}) error:`, res.status, errText.slice(0, 260));
+    throw new Error(`HTTP ${res.status}`);
   }
 
   const data = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
+    choices?: Array<{ message?: { content?: string; reasoning_content?: string } }>;
   };
-  const text = (data.choices?.[0]?.message?.content ?? "").trim();
+  const raw = (data.choices?.[0]?.message?.content ?? "").trim();
+  const text = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  if (!text) {
+    throw new Error("Empty model response");
+  }
   return {
     text,
     sources: extractUrlsFromText(text),
     engineLabel: `NVIDIA NIM · ${model}`,
   };
+}
+
+async function probeNvidiaNim(
+  apiKey: string,
+  prompt: string
+): Promise<{ text: string; sources: CitationSource[]; engineLabel: string }> {
+  const preferred = process.env.NVIDIA_MODEL?.trim();
+  const candidates = [
+    ...(preferred ? [preferred] : []),
+    "nvidia/nemotron-3-ultra-550b-a55b",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "google/gemma-3-12b-it",
+  ];
+  const uniqueModels = Array.from(new Set(candidates));
+
+  let lastError = "NVIDIA NIM unavailable";
+  for (const model of uniqueModels) {
+    try {
+      return await callNvidiaModel(apiKey, model, prompt);
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
+    }
+  }
+  throw new Error(`NVIDIA AI API failed (${lastError}). Verify NVIDIA_API_KEY in Vercel.`);
 }
 
 interface GeminiCandidate {
