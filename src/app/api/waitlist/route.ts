@@ -57,14 +57,19 @@ async function saveToSupabase(record: LeadRecord): Promise<boolean> {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !serviceKey) return false;
 
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    apikey: serviceKey,
+    Prefer: "return=minimal",
+  };
+  // Legacy service_role JWTs require Authorization: Bearer; new sb_secret_ keys use apikey only
+  if (serviceKey.startsWith("eyJ")) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+
   const res = await fetch(`${url}/rest/v1/aeo_leads`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      Prefer: "return=minimal",
-    },
+    headers,
     body: JSON.stringify({
       email: record.email,
       domain: record.domain,
