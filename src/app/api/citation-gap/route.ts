@@ -91,11 +91,7 @@ async function probeGeminiWithSearch(
   apiKey: string,
   prompt: string
 ): Promise<{ text: string; sources: CitationSource[] }> {
-  // Support both Google AI Studio keys (AIza...) and Vertex AI Express keys (AQ....)
-  const isVertexExpress = apiKey.startsWith("AQ.");
-  const endpoint = isVertexExpress
-    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`
-    : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const res = await fetch(endpoint, {
     method: "POST",
@@ -239,7 +235,7 @@ export async function POST(request: Request) {
     const payload: CitationGapResponse = {
       domain: yourHost,
       competitor: compHost,
-      engine: "Gemini 2.5 Flash · Live Google Search",
+      engine: "Gemini 3.8 Flash · Live Google Search",
       checkedAt: new Date().toISOString(),
       summary: {
         totalPrompts: settled.length,
