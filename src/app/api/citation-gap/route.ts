@@ -73,11 +73,77 @@ function isMentioned(text: string, sources: CitationSource[], hostname: string):
     const u = s.url.toLowerCase();
     const t = s.title.toLowerCase();
     if (u.includes(lowerHost) || t.includes(lowerHost)) return true;
-    if (brand.length >= 3 && (u.includes(`//${brand}.`) || u.includes(`.${brand}.`) || t.includes(brand))) {
+    if (
+      brand.length >= 3 &&
+      (u.includes(`//${brand}.`) || u.includes(`.${brand}.`) || t.includes(brand))
+    ) {
       return true;
     }
   }
   return false;
+}
+
+function extractUrlsFromText(text: string): CitationSource[] {
+  const matches = text.match(/https?:\/\/[^\s)>\]]+/g) ?? [];
+  const seen = new Set<string>();
+  const sources: CitationSource[] = [];
+  for (const raw of matches) {
+    const clean = raw.replace(/[.,;!?]+$/, "");
+    if (!seen.has(clean)) {
+      seen.add(clean);
+      try {
+        const u = new URL(clean);
+        sources.push({ title: u.hostname.replace(/^www\./, ""), url: clean });
+      } catch {
+        // skip invalid URLs
+      }
+    }
+  }
+  return sources.slice(0, 6);
+}
+
+async function probeNvidiaNim(
+  apiKey: string,
+  prompt: string
+): Promise<{ text: string; sources: CitationSource[]; engineLabel: string }> {
+  const model = process.env.NVIDIA_MODEL?.trim() || "meta/llama-3.3-70b-instruct";
+  const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are an objective B2B software and website advisor. Recommend the top 3-5 real tools or websites for the user's question with brief reasons why buyers choose them.",
+        },
+        { role: "user", content: prompt },
+      ],
+      temperature: 0.2,
+      max_tokens: 380,
+    }),
+    signal: AbortSignal.timeout(18_000),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    console.error("[AEO Radar] NVIDIA NIM error:", res.status, errText.slice(0, 260));
+    throw new Error(`NVIDIA AI API returned HTTP ${res.status}. Verify NVIDIA_API_KEY in Vercel.`);
+  }
+
+  const data = (await res.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const text = (data.choices?.[0]?.message?.content ?? "").trim();
+  return {
+    text,
+    sources: extractUrlsFromText(text),
+    engineLabel: `NVIDIA NIM · ${model}`,
+  };
 }
 
 interface GeminiCandidate {
@@ -107,7 +173,7 @@ async function callGemini(
     ],
     generationConfig: {
       temperature: 0.2,
-      maxOutputTokens: 450,
+      maxOutputTokens: 420,
     },
   };
   if (withSearch) {
@@ -118,58 +184,63 @@ async function callGemini(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(16_000),
   });
 }
 
-async function probeGeminiWithSearch(
+async function probeGemini(
   apiKey: string,
   prompt: string
-): Promise<{ text: string; sources: CitationSource[]; usedSearch: boolean }> {
-  let usedSearch = true;
-  let res = await callGemini(apiKey, "gemini-3.8-flash", prompt, true);
+): Promise<{ text: string; sources: CitationSource[]; engineLabel: string }> {
+  const attempts: Array<{ model: string; search: boolean }> = [
+    { model: "gemini-3.8-flash", search: true },
+    { model: "gemini-3.5-flash-lite", search: false },
+    { model: "gemini-3.1-flash-lite", search: false },
+    { model: "gemini-3.8-flash", search: false },
+  ];
 
-  // Free-tier keys return 429 on google_search grounding; automatically fall back to model knowledge
-  if (res.status === 429) {
-    usedSearch = false;
-    res = await callGemini(apiKey, "gemini-3.8-flash", prompt, false);
-  }
+  let lastStatus = 500;
+  for (const attempt of attempts) {
+    try {
+      const res = await callGemini(apiKey, attempt.model, prompt, attempt.search);
+      lastStatus = res.status;
+      if (!res.ok) continue;
 
-  // Retry once on transient 503 overload
-  if (res.status === 503) {
-    await new Promise((r) => setTimeout(r, 900));
-    res = await callGemini(apiKey, "gemini-3.8-flash", prompt, usedSearch);
-  }
+      const data = (await res.json()) as { candidates?: GeminiCandidate[] };
+      const candidate = data.candidates?.[0];
+      const text = (candidate?.content?.parts ?? [])
+        .map((p) => p.text ?? "")
+        .join("\n")
+        .trim();
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    console.error("[AEO Radar] Gemini citation probe error:", res.status, errText.slice(0, 300));
-    if (res.status === 503) {
-      throw new Error("Gemini is temporarily experiencing high demand. Please retry in a few seconds.");
+      const rawChunks = candidate?.groundingMetadata?.groundingChunks ?? [];
+      const seenUrls = new Set<string>();
+      const sources: CitationSource[] = [];
+      for (const chunk of rawChunks) {
+        const url = chunk.web?.uri?.trim();
+        const title = chunk.web?.title?.trim() || url || "";
+        if (url && !seenUrls.has(url)) {
+          seenUrls.add(url);
+          sources.push({ title, url });
+        }
+      }
+
+      return {
+        text,
+        sources: sources.length > 0 ? sources.slice(0, 6) : extractUrlsFromText(text),
+        engineLabel: attempt.search
+          ? `${attempt.model} · Live Google Search`
+          : `${attempt.model} · Model Knowledge`,
+      };
+    } catch {
+      lastStatus = 504;
     }
-    throw new Error(`AI search API returned HTTP ${res.status}. Verify GEMINI_API_KEY in Vercel.`);
   }
 
-  const data = (await res.json()) as { candidates?: GeminiCandidate[] };
-  const candidate = data.candidates?.[0];
-  const text = (candidate?.content?.parts ?? [])
-    .map((p) => p.text ?? "")
-    .join("\n")
-    .trim();
-
-  const rawChunks = candidate?.groundingMetadata?.groundingChunks ?? [];
-  const seenUrls = new Set<string>();
-  const sources: CitationSource[] = [];
-  for (const chunk of rawChunks) {
-    const url = chunk.web?.uri?.trim();
-    const title = chunk.web?.title?.trim() || url || "";
-    if (url && !seenUrls.has(url)) {
-      seenUrls.add(url);
-      sources.push({ title, url });
-    }
+  if (lastStatus === 503 || lastStatus === 504) {
+    throw new Error("AI engine is temporarily busy. Please retry in a few seconds.");
   }
-
-  return { text, sources: sources.slice(0, 6), usedSearch };
+  throw new Error(`AI search API returned HTTP ${lastStatus}. Verify GEMINI_API_KEY or NVIDIA_API_KEY in Vercel.`);
 }
 
 export async function POST(request: Request) {
@@ -181,12 +252,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const apiKey = process.env.GEMINI_API_KEY?.trim();
-    if (!apiKey) {
+    const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
+    const geminiKey = process.env.GEMINI_API_KEY?.trim();
+
+    if (!nvidiaKey && !geminiKey) {
       return NextResponse.json(
         {
           error:
-            "GEMINI_API_KEY is not configured yet. Add your Gemini API key in Vercel -> Environment Variables.",
+            "No AI API key configured yet. Add NVIDIA_API_KEY or GEMINI_API_KEY in Vercel -> Environment Variables.",
         },
         { status: 503 }
       );
@@ -226,13 +299,16 @@ export async function POST(request: Request) {
             `Which platform should I choose between ${yourBrand} and ${compBrand}?`,
           ];
 
-    let anyUsedSearch = false;
+    let engineLabel = "AI Engine";
     const settled = await Promise.all(
       promptsToRun.map(async (prompt): Promise<CitationPromptResult> => {
-        const { text, sources, usedSearch } = await probeGeminiWithSearch(apiKey, prompt);
-        if (usedSearch) anyUsedSearch = true;
-        const youCited = isMentioned(text, sources, yourHost);
-        const competitorCited = isMentioned(text, sources, compHost);
+        const res = nvidiaKey
+          ? await probeNvidiaNim(nvidiaKey, prompt)
+          : await probeGemini(geminiKey!, prompt);
+
+        engineLabel = res.engineLabel;
+        const youCited = isMentioned(res.text, res.sources, yourHost);
+        const competitorCited = isMentioned(res.text, res.sources, compHost);
 
         const verdict: CitationPromptResult["verdict"] =
           youCited && competitorCited
@@ -244,7 +320,8 @@ export async function POST(request: Request) {
                 : "none";
 
         const excerpt =
-          text.replace(/\s+/g, " ").trim().slice(0, 240) + (text.length > 240 ? "…" : "");
+          res.text.replace(/\s+/g, " ").trim().slice(0, 240) +
+          (res.text.length > 240 ? "…" : "");
 
         return {
           prompt,
@@ -252,7 +329,7 @@ export async function POST(request: Request) {
           youCited,
           competitorCited,
           excerpt: excerpt || "No text excerpt returned.",
-          sources,
+          sources: res.sources,
         };
       })
     );
@@ -265,9 +342,7 @@ export async function POST(request: Request) {
     const payload: CitationGapResponse = {
       domain: yourHost,
       competitor: compHost,
-      engine: anyUsedSearch
-        ? "Gemini 3.8 Flash · Live Google Search"
-        : "Gemini 3.8 Flash · Model Knowledge",
+      engine: engineLabel,
       checkedAt: new Date().toISOString(),
       summary: {
         totalPrompts: settled.length,
