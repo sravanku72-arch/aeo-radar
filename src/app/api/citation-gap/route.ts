@@ -87,38 +87,66 @@ interface GeminiCandidate {
   };
 }
 
+async function callGemini(
+  apiKey: string,
+  model: string,
+  prompt: string,
+  withSearch: boolean
+): Promise<Response> {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body: Record<string, unknown> = {
+    contents: [
+      {
+        role: "user",
+        parts: [
+          {
+            text: `${prompt}\n\nProvide a concise, objective recommendation naming the top 3-5 specific tools or websites and why buyers choose them.`,
+          },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.2,
+      maxOutputTokens: 450,
+    },
+  };
+  if (withSearch) {
+    body.tools = [{ google_search: {} }];
+  }
+
+  return fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20_000),
+  });
+}
+
 async function probeGeminiWithSearch(
   apiKey: string,
   prompt: string
-): Promise<{ text: string; sources: CitationSource[] }> {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+): Promise<{ text: string; sources: CitationSource[]; usedSearch: boolean }> {
+  let usedSearch = true;
+  let res = await callGemini(apiKey, "gemini-3.8-flash", prompt, true);
 
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [
-        {
-          role: "user",
-          parts: [
-            {
-              text: `${prompt}\n\nProvide a concise, objective recommendation naming the top 3-5 specific tools or websites and why buyers choose them.`,
-            },
-          ],
-        },
-      ],
-      tools: [{ google_search: {} }],
-      generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 450,
-      },
-    }),
-    signal: AbortSignal.timeout(20_000),
-  });
+  // Free-tier keys return 429 on google_search grounding; automatically fall back to model knowledge
+  if (res.status === 429) {
+    usedSearch = false;
+    res = await callGemini(apiKey, "gemini-3.8-flash", prompt, false);
+  }
+
+  // Retry once on transient 503 overload
+  if (res.status === 503) {
+    await new Promise((r) => setTimeout(r, 900));
+    res = await callGemini(apiKey, "gemini-3.8-flash", prompt, usedSearch);
+  }
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
     console.error("[AEO Radar] Gemini citation probe error:", res.status, errText.slice(0, 300));
+    if (res.status === 503) {
+      throw new Error("Gemini is temporarily experiencing high demand. Please retry in a few seconds.");
+    }
     throw new Error(`AI search API returned HTTP ${res.status}. Verify GEMINI_API_KEY in Vercel.`);
   }
 
@@ -141,7 +169,7 @@ async function probeGeminiWithSearch(
     }
   }
 
-  return { text, sources: sources.slice(0, 6) };
+  return { text, sources: sources.slice(0, 6), usedSearch };
 }
 
 export async function POST(request: Request) {
@@ -198,9 +226,11 @@ export async function POST(request: Request) {
             `Which platform should I choose between ${yourBrand} and ${compBrand}?`,
           ];
 
+    let anyUsedSearch = false;
     const settled = await Promise.all(
       promptsToRun.map(async (prompt): Promise<CitationPromptResult> => {
-        const { text, sources } = await probeGeminiWithSearch(apiKey, prompt);
+        const { text, sources, usedSearch } = await probeGeminiWithSearch(apiKey, prompt);
+        if (usedSearch) anyUsedSearch = true;
         const youCited = isMentioned(text, sources, yourHost);
         const competitorCited = isMentioned(text, sources, compHost);
 
@@ -235,7 +265,9 @@ export async function POST(request: Request) {
     const payload: CitationGapResponse = {
       domain: yourHost,
       competitor: compHost,
-      engine: "Gemini 3.8 Flash · Live Google Search",
+      engine: anyUsedSearch
+        ? "Gemini 3.8 Flash · Live Google Search"
+        : "Gemini 3.8 Flash · Model Knowledge",
       checkedAt: new Date().toISOString(),
       summary: {
         totalPrompts: settled.length,
