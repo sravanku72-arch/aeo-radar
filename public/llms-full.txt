@@ -1,0 +1,30 @@
+# AEO Radar — Full Product & Technical Context
+
+> AEO Radar is a live Answer Engine Optimization (AEO) diagnostic platform that audits how ChatGPT Search (OAI-SearchBot), Perplexity (PerplexityBot), Claude (ClaudeBot), Gemini (Google-Extended), and Apple Intelligence (Applebot-Extended) crawl, parse, and cite any public website.
+
+## Product Overview
+Traditional SEO tools measure Google PageRank and backlinks, but AI answer engines rely on clean no-JS HTML, explicit AI crawler handshakes in `robots.txt`, curated `/llms.txt` indexes, tight token budgets, and structured JSON-LD entity graphs. AEO Radar probes any public domain in ~4 seconds without requiring login and generates drop-in Fix Packs (`llms.txt`, `robots.txt`, and `aeo-schema.json`).
+
+## Scoring Methodology (100 Points Total)
+1. **Discovery (45 pts)**
+   - AI Crawler Access (`robots.txt`): 15 pts
+   - `/llms.txt` Discovery File: 15 pts
+   - `/llms-full.txt` Extended Context: 5 pts
+   - XML Sitemap (`/sitemap.xml` or declared in `robots.txt`): 10 pts
+2. **Parsability (40 pts)**
+   - No-JS HTML Content Visibility: 12 pts
+   - Context Window Token Budget (<8,000 tokens target): 8 pts
+   - Semantic Heading Hierarchy (single `<h1>` + `<h2>` structure): 8 pts
+   - JSON-LD Entity & FAQ Schema: 12 pts
+3. **Capability (15 pts)**
+   - Semantic Landmarks (`<main>`/`<article>`) & Meta Description: 7 pts
+   - Agent Discovery (`/agent-permissions.json` or `rel="alternate" type="text/markdown"`): 8 pts
+
+## Plans & Pricing
+- **Free Scanner ($0 forever):** Unlimited instant AEO Foundation scans, AI crawler handshake checks, and downloadable `llms.txt`, `robots.txt`, and JSON-LD Fix Packs.
+- **Starter ($23/mo billed annually or $29/mo monthly):** 1 domain + 2 competitors monitored, 15 weekly buyer-intent prompts across ChatGPT, Claude, Gemini, and Perplexity, Lost Prompt reports, and 7-day free trial.
+- **Agency ($63/mo billed annually or $79/mo monthly):** 5 client domains + unlimited competitors, 75 tracked prompts per week, white-label PDF client audit reports, and Slack/webhook visibility alerts.
+
+## Frequently Asked Questions
+- **What does AEO Radar do?** AEO Radar audits whether AI search engines can crawl, parse, and cite your website, gives a 0–100 AEO grade, and generates copy-paste `llms.txt`, `robots.txt`, and JSON-LD fixes.
+- **Does AEO Radar require login to scan a site?** No. Anyone can run unlimited free technical audits and share direct report links (`/?url=yourdomain.com`).

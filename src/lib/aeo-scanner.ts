@@ -309,8 +309,9 @@ export async function runAeoScan(rawUrl: string): Promise<AeoScanResult> {
     "";
 
   const schemaTypes = extractSchemaTypes($);
-  const h1Count = $("h1").length;
-  const h2Count = $("h2").length;
+  // Exclude headings inside closed <dialog> modals so native modal <h1> elements don't trigger false positives
+  const h1Count = $("h1").not("dialog h1").length;
+  const h2Count = $("h2").not("dialog h2").length;
   const hasMainLandmark = $("main, article").length > 0;
   const hasMarkdownAlt =
     $('link[rel="alternate"][type="text/markdown"]').length > 0;

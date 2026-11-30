@@ -35,12 +35,57 @@ export const metadata: Metadata = {
   },
 };
 
+const AEO_JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      name: "AEO Radar",
+      url: "https://aeo-radar-beta.vercel.app",
+      description:
+        "Precision Answer Engine Optimization (AEO) and AI search citation diagnostics for ChatGPT, Perplexity, Claude, and Gemini.",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "AEO Radar",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Web",
+      url: "https://aeo-radar-beta.vercel.app",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "What does AEO Radar do?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "AEO Radar audits whether ChatGPT, Perplexity, Claude, and Gemini can crawl, parse, and cite your website, and generates downloadable llms.txt, robots.txt, and JSON-LD fixes.",
+          },
+        },
+      ],
+    },
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased dark`}
     >
+      <head>
+        <link rel="alternate" type="text/markdown" href="/llms.txt" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(AEO_JSON_LD) }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-[#06080d] text-[#f4f6fa]">
         {children}
         <Analytics />
