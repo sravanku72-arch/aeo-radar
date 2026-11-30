@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useId, useEffect, FormEvent } from "react";
+import { track } from "@vercel/analytics";
 import {
   Radar,
   Search,
@@ -560,6 +561,11 @@ export default function AeoScannerClient() {
       setLiveAnnouncement(
         `Scan complete for ${scanData.hostname}. Overall AEO score is ${scanData.overallScore} out of 100.`
       );
+      track("scan_completed", {
+        hostname: scanData.hostname,
+        score: scanData.overallScore,
+        grade: scanData.grade,
+      });
       requestAnimationFrame(() => {
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
@@ -578,6 +584,10 @@ export default function AeoScannerClient() {
     setLeadDomain(result?.hostname || urlInput.trim());
     setLeadError(null);
     setLeadSuccess(null);
+    track("trial_modal_opened", {
+      plan,
+      billing: annualBilling ? "annual" : "monthly",
+    });
     trialDialogRef.current?.showModal();
   }
 
@@ -603,6 +613,10 @@ export default function AeoScannerClient() {
       }
       setLeadSuccess(data.message || "You're on the list!");
       setLeadEmail("");
+      track("lead_submitted", {
+        plan: selectedPlan,
+        billing: annualBilling ? "annual" : "monthly",
+      });
       setLiveAnnouncement(data.message || "Early access request saved.");
     } catch (err) {
       setLeadError(err instanceof Error ? err.message : "Submission failed.");
@@ -617,6 +631,7 @@ export default function AeoScannerClient() {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setShareCopied(true);
+      track("share_report_copied", { hostname });
       setLiveAnnouncement(`Copied shareable report link for ${hostname}.`);
       setTimeout(() => setShareCopied(false), 2000);
     } catch {
@@ -679,6 +694,7 @@ export default function AeoScannerClient() {
     a.download = meta.downloadName;
     a.click();
     URL.revokeObjectURL(url);
+    track("fix_downloaded", { file: meta.downloadName });
     setLiveAnnouncement(`Downloaded ${meta.downloadName}.`);
   }
 
