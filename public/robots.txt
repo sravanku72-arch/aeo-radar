@@ -20,4 +20,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://aeo-radar-beta.vercel.app/sitemap.xml
+Sitemap: https://tryaeoradar.vercel.app/sitemap.xml

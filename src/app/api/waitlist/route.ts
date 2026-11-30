@@ -95,7 +95,7 @@ async function sendResendAlerts(record: LeadRecord): Promise<boolean> {
   if (!apiKey || !notifyEmail) return false;
 
   const fromEmail = process.env.RESEND_FROM_EMAIL?.trim() || "AEO Radar <onboarding@resend.dev>";
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://aeo-radar-beta.vercel.app").replace(/\/$/, "");
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://tryaeoradar.vercel.app").replace(/\/$/, "");
   const planLabel = record.plan === "agency" ? "Agency" : "Starter (7-Day Trial)";
   const reportLink = record.domain
     ? `${siteUrl}/?url=${encodeURIComponent(record.domain)}`

@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://aeoradar.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://tryaeoradar.vercel.app"),
   title: "AEO Radar — Precision AI Search & Citation Diagnostics",
   description:
     "Audit whether ChatGPT, Claude, Gemini, and Perplexity can crawl, parse, and cite your website. Instant AEO score with downloadable llms.txt, robots.txt, and JSON-LD fixes.",
@@ -41,7 +41,7 @@ const AEO_JSON_LD = {
     {
       "@type": "Organization",
       name: "AEO Radar",
-      url: "https://aeo-radar-beta.vercel.app",
+      url: "https://tryaeoradar.vercel.app",
       description:
         "Precision Answer Engine Optimization (AEO) and AI search citation diagnostics for ChatGPT, Perplexity, Claude, and Gemini.",
     },
@@ -50,7 +50,7 @@ const AEO_JSON_LD = {
       name: "AEO Radar",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Web",
-      url: "https://aeo-radar-beta.vercel.app",
+      url: "https://tryaeoradar.vercel.app",
       offers: {
         "@type": "Offer",
         price: "0",
