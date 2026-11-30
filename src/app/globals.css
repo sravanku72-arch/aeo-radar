@@ -219,3 +219,42 @@ dialog::backdrop {
   background-color: rgba(4, 6, 10, 0.78);
   backdrop-filter: blur(6px);
 }
+
+/* Clean White-Label Client PDF Print Styles */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .surface-card,
+  .surface-elevated {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+  }
+
+  article {
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+
+  * {
+    color: #0f172a !important;
+  }
+}
