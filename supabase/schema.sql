@@ -13,5 +13,6 @@ create table if not exists public.aeo_leads (
 create index if not exists idx_aeo_leads_created_at on public.aeo_leads (created_at desc);
 create index if not exists idx_aeo_leads_email on public.aeo_leads (email);
 
--- Lock down direct public access; only server-side service_role key writes/reads leads
+-- Lock down direct public access; grant server-side service_role access
 alter table public.aeo_leads enable row level security;
+grant select, insert, update, delete on table public.aeo_leads to service_role;
