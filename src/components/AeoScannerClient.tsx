@@ -630,22 +630,29 @@ export default function AeoScannerClient() {
     setLeadError(null);
     const billingMode = annualBilling ? "annual" : "monthly";
     try {
-      // 1. Try Stripe Checkout first (when Stripe keys + Price IDs are configured in Vercel)
-      const checkoutRes = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: leadEmail,
-          domain: leadDomain,
-          plan: selectedPlan,
-          billing: billingMode,
-        }),
-      });
-      const checkoutData = await checkoutRes.json();
-      if (checkoutRes.ok && checkoutData.url) {
-        track("checkout_started", { plan: selectedPlan, billing: billingMode });
-        window.location.href = checkoutData.url;
-        return;
+      // 1. Try Stripe Checkout first (when /api/checkout + Stripe keys are deployed)
+      try {
+        const checkoutRes = await fetch("/api/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: leadEmail,
+            domain: leadDomain,
+            plan: selectedPlan,
+            billing: billingMode,
+          }),
+        });
+        const contentType = checkoutRes.headers.get("content-type") || "";
+        if (checkoutRes.ok && contentType.includes("application/json")) {
+          const checkoutData = await checkoutRes.json();
+          if (checkoutData.url) {
+            track("checkout_started", { plan: selectedPlan, billing: billingMode });
+            window.location.href = checkoutData.url;
+            return;
+          }
+        }
+      } catch {
+        // Fall through to waitlist when Stripe Checkout route is not deployed
       }
 
       // 2. Graceful fallback to Supabase + Resend waitlist while Stripe is not yet configured
