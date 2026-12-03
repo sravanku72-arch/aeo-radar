@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "name": "AEO Radar",
-  "url": "https://tryaeoradar.vercel.app",
-  "llms_txt": "https://tryaeoradar.vercel.app/llms.txt",
-  "llms_full_txt": "https://tryaeoradar.vercel.app/llms-full.txt",
+  "url": "https://aeoradar.me",
+  "llms_txt": "https://aeoradar.me/llms.txt",
+  "llms_full_txt": "https://aeoradar.me/llms-full.txt",
   "allowed_agents": [
     "PerplexityBot",
     "OAI-SearchBot",
@@ -14,7 +14,7 @@
   ],
   "capabilities": {
     "public_scan_api": {
-      "endpoint": "https://tryaeoradar.vercel.app/api/scan",
+      "endpoint": "https://aeoradar.me/api/scan",
       "method": "POST",
       "description": "Run a live technical AEO audit for a public URL"
     }
