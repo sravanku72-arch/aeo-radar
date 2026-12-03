@@ -16,7 +16,7 @@ export default function MethodologyPage() {
     <div className="min-h-screen flex flex-col bg-[#06080d] text-[#f4f6fa]">
       <header className="sticky top-0 z-30 border-b border-white/[0.09] bg-[#06080d]/90 backdrop-blur-md">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5 text-white hover:opacity-90">
+          <Link href="/" className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg text-white hover:opacity-90 transition-opacity duration-200">
             <div className="h-8 w-8 rounded-lg bg-teal-400/12 ring-1 ring-teal-400/35 flex items-center justify-center text-teal-300">
               <Radar className="h-4 w-4" aria-hidden="true" />
             </div>
@@ -25,7 +25,7 @@ export default function MethodologyPage() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:text-white hover:bg-white/12 transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-xs sm:text-sm font-medium text-slate-200 hover:text-white hover:bg-white/12 transition-colors duration-200"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Back to Scanner
@@ -177,7 +177,7 @@ export default function MethodologyPage() {
         <div className="flex justify-center pt-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-400 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-300 transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-400 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-300 transition-colors duration-200"
           >
             Run a Free Live AEO Audit
           </Link>

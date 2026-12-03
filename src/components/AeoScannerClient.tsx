@@ -191,6 +191,13 @@ function DomainFavicon({ hostname }: { hostname: string }) {
   );
 }
 
+function getScrollBehavior(): ScrollBehavior {
+  if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return "auto";
+  }
+  return "smooth";
+}
+
 function ScoreDial({ score, grade }: { score: number; grade: AeoScanResult["grade"] }) {
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
@@ -246,7 +253,7 @@ function ScoreDial({ score, grade }: { score: number; grade: AeoScanResult["grad
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           transform="rotate(-90 72 72)"
-          style={{ transition: "stroke-dashoffset 650ms cubic-bezier(0.16, 1, 0.3, 1)" }}
+          className="score-dial-arc"
         />
       </svg>
 
@@ -441,7 +448,7 @@ export default function AeoScannerClient() {
     function onKeyDown(e: globalThis.KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        scannerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        scannerRef.current?.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
         inputRef.current?.focus();
         inputRef.current?.select();
       }
@@ -544,10 +551,10 @@ export default function AeoScannerClient() {
   }
 
   function focusScannerInput() {
-    scannerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scannerRef.current?.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
     setTimeout(() => {
       inputRef.current?.focus();
-    }, 300);
+    }, 220);
   }
 
   async function executeScan(targetUrl: string, syncHistory = true, fresh = false) {
@@ -593,7 +600,7 @@ export default function AeoScannerClient() {
         grade: scanData.grade,
       });
       requestAnimationFrame(() => {
-        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        resultsRef.current?.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Scan failed.";
@@ -786,7 +793,7 @@ export default function AeoScannerClient() {
       setTimeout(() => setCopiedCheckId(null), 2000);
     } catch {
       // Fallback: jump to Fix Pack
-      fixPackRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      fixPackRef.current?.scrollIntoView({ behavior: getScrollBehavior(), block: "start" });
     }
   }
 
@@ -881,15 +888,15 @@ export default function AeoScannerClient() {
       {/* Architectural Top Bar */}
       <header className="no-print sticky top-0 z-30 border-b border-white/[0.09] bg-[#06080d]/85 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <a
               href="#scanner"
-              className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-teal-400 focus-visible:outline-offset-4 rounded-md"
+              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg transition-opacity duration-200 hover:opacity-90"
             >
-              <div className="h-8 w-8 rounded-lg bg-teal-400/12 ring-1 ring-teal-400/35 flex items-center justify-center text-teal-300">
+              <div className="h-8 w-8 rounded-lg bg-teal-400/12 ring-1 ring-teal-400/35 flex items-center justify-center text-teal-300 shrink-0">
                 <Radar className="h-4 w-4" aria-hidden="true" />
               </div>
-              <span className="text-base font-semibold tracking-tight text-white">
+              <span className="text-base font-semibold tracking-tight text-white whitespace-nowrap">
                 AEO Radar
               </span>
             </a>
@@ -900,25 +907,25 @@ export default function AeoScannerClient() {
             </span>
           </div>
 
-          <nav aria-label="Primary" className="flex items-center gap-4 sm:gap-6 text-sm font-medium text-slate-300">
-            <a href="#scanner" className="hidden sm:inline hover:text-white transition-colors">
+          <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-5 text-sm font-medium text-slate-300 shrink-0">
+            <a href="#scanner" className="hidden sm:inline-flex min-h-[44px] items-center px-1.5 rounded-md hover:text-white transition-colors duration-200">
               Scanner
             </a>
             {result && (
-              <a href="#fix-pack" className="hidden md:inline hover:text-white transition-colors">
+              <a href="#fix-pack" className="hidden md:inline-flex min-h-[44px] items-center px-1.5 rounded-md hover:text-white transition-colors duration-200">
                 Fix Pack
               </a>
             )}
-            <Link href="/methodology" className="hidden md:inline hover:text-white transition-colors">
+            <Link href="/methodology" className="hidden md:inline-flex min-h-[44px] items-center px-1.5 rounded-md hover:text-white transition-colors duration-200">
               Methodology
             </Link>
-            <a href="#pricing" className="hidden sm:inline hover:text-white transition-colors">
+            <a href="#pricing" className="hidden sm:inline-flex min-h-[44px] items-center px-1.5 rounded-md hover:text-white transition-colors duration-200">
               Pricing
             </a>
             <button
               type="button"
               onClick={() => openTrialModal("starter")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-slate-200 transition-colors shadow-sm whitespace-nowrap cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-white px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-slate-200 transition-colors duration-200 shadow-sm whitespace-nowrap cursor-pointer"
             >
               Start Monitoring
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -954,7 +961,7 @@ export default function AeoScannerClient() {
                 type="button"
                 onClick={() => setCheckoutBanner(null)}
                 aria-label="Dismiss checkout notice"
-                className="rounded-md p-1 hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg hover:bg-white/10 transition-colors duration-200 cursor-pointer shrink-0"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -1061,11 +1068,11 @@ export default function AeoScannerClient() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-400 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-300 disabled:opacity-60 transition-colors cursor-pointer shrink-0 shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-teal-400 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-300 disabled:opacity-60 transition-colors duration-200 cursor-pointer shrink-0 shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]"
                   >
                     {loading ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                         Probing…
                       </>
                     ) : (
@@ -1079,7 +1086,7 @@ export default function AeoScannerClient() {
               </div>
 
               {/* One-click Demo Chips + Speed Note */}
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-slate-300">
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-300">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-slate-200 font-medium">Try live:</span>
                   {SAMPLE_DOMAINS.map((domain) => (
@@ -1091,7 +1098,7 @@ export default function AeoScannerClient() {
                         setInputInvalid(false);
                         void executeScan(domain);
                       }}
-                      className="rounded-lg border border-white/15 bg-[#0d111a] px-2.5 py-1 font-mono text-xs text-slate-100 hover:border-teal-400/60 hover:text-teal-200 transition-colors cursor-pointer"
+                      className="inline-flex min-h-[44px] items-center rounded-lg border border-white/15 bg-[#0d111a] px-3.5 py-2 font-mono text-xs text-slate-100 hover:border-teal-400/60 hover:text-teal-200 transition-colors duration-200 cursor-pointer"
                     >
                       {domain}
                     </button>
@@ -1133,16 +1140,16 @@ export default function AeoScannerClient() {
                   {PROBE_STEPS.map((step, i) => (
                     <div
                       key={step}
-                      className={`flex items-center gap-3 text-sm transition-opacity ${
-                        i <= probeStep ? "opacity-100 text-slate-100" : "opacity-45 text-slate-300"
+                      className={`flex items-center gap-3 text-sm transition-opacity duration-200 ${
+                        i <= probeStep ? "opacity-100 text-slate-100" : "opacity-75 text-slate-300"
                       }`}
                     >
                       {i < probeStep ? (
                         <CheckCircle2 className="h-4 w-4 text-teal-400 shrink-0" aria-hidden="true" />
                       ) : i === probeStep ? (
-                        <Loader2 className="h-4 w-4 text-teal-300 animate-spin shrink-0" aria-hidden="true" />
+                        <Loader2 className="h-4 w-4 text-teal-300 animate-spin motion-reduce:animate-none shrink-0" aria-hidden="true" />
                       ) : (
-                        <span className="h-4 w-4 rounded-full border border-slate-500 shrink-0" aria-hidden="true" />
+                        <span className="h-4 w-4 rounded-full border border-slate-400 shrink-0" aria-hidden="true" />
                       )}
                       <span>{step}</span>
                     </div>
@@ -1184,17 +1191,17 @@ export default function AeoScannerClient() {
                       setUrlInput("stripe.com");
                       void executeScan("stripe.com");
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-teal-400/35 bg-teal-400/10 px-3 py-1.5 text-xs font-semibold text-teal-200 hover:bg-teal-400/20 transition-colors cursor-pointer"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-teal-400/35 bg-teal-400/10 px-3.5 py-2 text-xs font-semibold text-teal-200 hover:bg-teal-400/20 transition-colors duration-200 cursor-pointer"
                   >
                     Run live scan on stripe.com
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
-                  <div className="md:col-span-4 p-6 flex items-center gap-5">
+                  <div className="md:col-span-4 p-6 flex flex-col sm:flex-row items-center gap-5">
                     <ScoreDial score={67} grade="C" />
-                    <div className="space-y-3 flex-1 min-w-0">
+                    <div className="space-y-3 flex-1 w-full min-w-0">
                       <div>
                         <div className="flex items-center justify-between text-[13px] mb-1">
                           <span className="text-slate-200 font-medium">Discovery</span>
@@ -1320,22 +1327,22 @@ export default function AeoScannerClient() {
                       <span className={`text-xs font-mono font-semibold uppercase tracking-wider ${getScoreVerdict(result.overallScore).tone}`}>
                         {getScoreVerdict(result.overallScore).label}
                       </span>
-                      <div className="no-print flex flex-wrap items-center gap-1.5">
+                      <div className="no-print flex flex-wrap items-center justify-center sm:justify-end gap-2">
                         <button
                           type="button"
                           disabled={loading}
                           onClick={() => void executeScan(result.hostname, true, true)}
                           title="Re-scan live to verify deployed fixes"
-                          className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-xs font-mono font-medium text-slate-200 hover:border-teal-400/50 hover:text-teal-200 disabled:opacity-50 transition-colors cursor-pointer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-mono font-medium text-slate-200 hover:border-teal-400/50 hover:text-teal-200 disabled:opacity-50 transition-colors duration-200 cursor-pointer"
                         >
-                          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+                          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin motion-reduce:animate-none" : ""}`} aria-hidden="true" />
                           Re-scan
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowPdfOptions((v) => !v)}
                           title="Export a white-label client PDF audit report"
-                          className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/[0.06] px-2 py-1 text-xs font-mono font-medium text-slate-200 hover:border-teal-400/50 hover:text-teal-200 transition-colors cursor-pointer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-mono font-medium text-slate-200 hover:border-teal-400/50 hover:text-teal-200 transition-colors duration-200 cursor-pointer"
                         >
                           <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                           Export PDF
@@ -1343,7 +1350,7 @@ export default function AeoScannerClient() {
                         <button
                           type="button"
                           onClick={() => void copyShareLink(result.hostname)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/[0.06] px-2.5 py-1 text-xs font-mono font-medium text-slate-200 hover:border-teal-400/50 hover:text-teal-200 transition-colors cursor-pointer"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-mono font-medium text-slate-200 hover:border-teal-400/50 hover:text-teal-200 transition-colors duration-200 cursor-pointer"
                         >
                           {shareCopied ? (
                             <>
@@ -1362,10 +1369,10 @@ export default function AeoScannerClient() {
 
                     {/* Optional White-Label Client PDF Export Bar */}
                     {showPdfOptions && (
-                      <div className="no-print mt-3 rounded-xl border border-teal-400/30 bg-[#090c13] p-3 space-y-2.5 text-left">
+                      <div className="no-print mt-3 rounded-xl border border-teal-400/30 bg-[#090c13] p-3.5 space-y-2.5 text-left">
                         <label
                           htmlFor="agency-brand-input"
-                          className="block text-[11px] font-mono uppercase tracking-wider text-teal-300"
+                          className="block text-xs font-mono uppercase tracking-wider text-teal-300"
                         >
                           White-Label Agency Name (optional)
                         </label>
@@ -1376,7 +1383,7 @@ export default function AeoScannerClient() {
                             placeholder="e.g. Apex SEO Agency"
                             value={agencyBrandName}
                             onChange={(e) => setAgencyBrandName(e.target.value)}
-                            className="flex-1 rounded-lg border border-white/15 bg-[#06080d] px-3 py-1.5 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400"
+                            className="flex-1 min-h-[44px] rounded-lg border border-white/15 bg-[#06080d] px-3 py-2 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25 transition-colors duration-200"
                           />
                           <button
                             type="button"
@@ -1387,7 +1394,7 @@ export default function AeoScannerClient() {
                               });
                               window.print();
                             }}
-                            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-400 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-teal-300 transition-colors cursor-pointer shrink-0"
+                            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-teal-400 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-300 transition-colors duration-200 cursor-pointer shrink-0"
                           >
                             <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
                             Save as PDF
@@ -1439,7 +1446,7 @@ export default function AeoScannerClient() {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Open ${result.hostname} in a new tab`}
-                        className="text-slate-300 hover:text-teal-300 transition-colors shrink-0"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-300 hover:text-teal-300 hover:bg-white/[0.06] transition-colors duration-200 shrink-0"
                       >
                         <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </a>
@@ -1527,7 +1534,7 @@ export default function AeoScannerClient() {
                                 {name}
                               </span>
                               <span
-                                className={`rounded-md px-2 py-0.5 text-[11px] font-mono font-semibold ${verdict.tone} ${verdict.pillBg}`}
+                                className={`rounded-md px-2 py-0.5 text-xs font-mono font-semibold ${verdict.tone} ${verdict.pillBg}`}
                               >
                                 {verdict.label}
                               </span>
@@ -1538,14 +1545,14 @@ export default function AeoScannerClient() {
                                 {data.score}
                                 <span className="text-sm font-normal text-slate-300">/{data.max}</span>
                               </span>
-                              <span className="text-[13px] font-mono text-slate-200 tabular-nums">
+                              <span className="text-sm font-mono text-slate-200 tabular-nums">
                                 {pct}%
                               </span>
                             </div>
 
                             <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
                               <div
-                                className={`h-full rounded-full ${barColor} transition-all duration-500`}
+                                className={`h-full rounded-full ${barColor} transition-all duration-200 motion-reduce:transition-none`}
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -1639,7 +1646,7 @@ export default function AeoScannerClient() {
                 </div>
                 <a
                   href="#fix-pack"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-300 transition-colors shrink-0"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-teal-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-300 transition-colors duration-200 shrink-0"
                 >
                   Jump to Fix Pack
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -1661,9 +1668,9 @@ export default function AeoScannerClient() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5 max-w-full">
                   {/* Layer filter */}
-                  <div className="inline-flex flex-wrap rounded-lg border border-white/15 bg-[#06080d] p-1 text-xs font-medium">
+                  <div className="inline-flex flex-wrap max-w-full gap-1 rounded-lg border border-white/15 bg-[#06080d] p-1 text-xs font-medium">
                     {(
                       [
                         { id: "all", label: "All Layers" },
@@ -1676,7 +1683,7 @@ export default function AeoScannerClient() {
                         key={item.id}
                         type="button"
                         onClick={() => setLayerFilter(item.id)}
-                        className={`rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
+                        className={`inline-flex min-h-[44px] items-center rounded-md px-3 py-2 transition-colors duration-200 cursor-pointer ${
                           layerFilter === item.id
                             ? "bg-white/15 text-white"
                             : "text-slate-300 hover:text-white"
@@ -1688,7 +1695,7 @@ export default function AeoScannerClient() {
                   </div>
 
                   {/* Status filter (P1-3: Needs Fix default) */}
-                  <div className="inline-flex rounded-lg border border-white/15 bg-[#06080d] p-1 text-xs font-mono">
+                  <div className="inline-flex flex-wrap max-w-full gap-1 rounded-lg border border-white/15 bg-[#06080d] p-1 text-xs font-mono">
                     {(
                       [
                         { id: "issues", label: `Needs Fix (${issueCount})` },
@@ -1703,7 +1710,7 @@ export default function AeoScannerClient() {
                           setFilter(item.id);
                           if (item.id !== "issues") setShowPassedInline(false);
                         }}
-                        className={`rounded-md px-3 py-1 transition-colors cursor-pointer ${
+                        className={`inline-flex min-h-[44px] items-center rounded-md px-3 py-2 transition-colors duration-200 cursor-pointer ${
                           filter === item.id
                             ? "bg-teal-400/20 text-teal-200"
                             : "text-slate-300 hover:text-white"
@@ -1769,7 +1776,7 @@ export default function AeoScannerClient() {
                               <button
                                 type="button"
                                 onClick={() => handleCheckAction(check)}
-                                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-teal-300/40 bg-teal-400/15 px-3 py-1.5 text-xs font-mono font-semibold text-teal-100 hover:bg-teal-400/25 transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+                                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-teal-300/40 bg-teal-400/15 px-3.5 py-2 text-xs font-mono font-semibold text-teal-100 hover:bg-teal-400/25 transition-colors duration-200 cursor-pointer shrink-0 self-start sm:self-center"
                               >
                                 {action.kind === "download" ? (
                                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1791,12 +1798,12 @@ export default function AeoScannerClient() {
 
               {/* P1-3: Expandable passed checks row when in Needs Fix view */}
               {filter === "issues" && filteredPassCount > 0 && (
-                <div className="border-t border-white/[0.09] bg-[#090c13] px-5 sm:px-6 py-3.5">
+                <div className="border-t border-white/[0.09] bg-[#090c13] px-5 sm:px-6 py-2">
                   <button
                     type="button"
                     aria-expanded={showPassedInline}
                     onClick={() => setShowPassedInline((prev) => !prev)}
-                    className="w-full flex items-center justify-between text-[13px] font-medium text-slate-200 hover:text-white transition-colors cursor-pointer"
+                    className="w-full min-h-[44px] flex items-center justify-between text-sm font-medium text-slate-200 hover:text-white transition-colors duration-200 cursor-pointer"
                   >
                     <span className="inline-flex items-center gap-2">
                       <CheckCircle2 className="h-4 w-4 text-teal-400" aria-hidden="true" />
@@ -1824,9 +1831,9 @@ export default function AeoScannerClient() {
                   <h3 className="text-lg font-semibold text-white">
                     AI Crawler Access Matrix
                   </h3>
-                  <p className="text-[13px] text-slate-300 mt-0.5">
+                  <p className="text-sm text-slate-300 mt-0.5">
                     Parsed directly from{" "}
-                    <code className="font-mono text-slate-200">{result.origin}/robots.txt</code>
+                    <code className="font-mono text-slate-200 break-all">{result.origin}/robots.txt</code>
                   </p>
                 </div>
                 <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-mono font-medium text-slate-100 tabular-nums shrink-0">
@@ -1879,7 +1886,7 @@ export default function AeoScannerClient() {
                   type="button"
                   aria-pressed={wrapLines}
                   onClick={() => setWrapLines((w) => !w)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-mono font-medium transition-colors cursor-pointer shrink-0 ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-mono font-medium transition-colors duration-200 cursor-pointer shrink-0 ${
                     wrapLines
                       ? "border-teal-400/40 bg-teal-400/15 text-teal-200"
                       : "border-white/15 bg-white/[0.05] text-slate-200 hover:bg-white/10"
@@ -1920,11 +1927,11 @@ export default function AeoScannerClient() {
                           </span>
                           <span className="ml-2 text-xs text-slate-300">{subtitle}</span>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <button
                             type="button"
                             onClick={() => void copyFix(tab, code)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-mono font-medium text-slate-100 hover:bg-white/12 transition-colors cursor-pointer"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-mono font-medium text-slate-100 hover:bg-white/12 transition-colors duration-200 cursor-pointer"
                           >
                             {copiedTab === tab ? (
                               <>
@@ -1941,7 +1948,7 @@ export default function AeoScannerClient() {
                           <button
                             type="button"
                             onClick={() => downloadFix(tab, code)}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-400 px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-950 hover:bg-teal-300 transition-colors cursor-pointer"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-teal-400 px-3 py-2 text-xs font-mono font-semibold text-slate-950 hover:bg-teal-300 transition-colors duration-200 cursor-pointer"
                           >
                             <Download className="h-3.5 w-3.5" aria-hidden="true" />
                             {meta.downloadLabel}
@@ -1998,11 +2005,11 @@ export default function AeoScannerClient() {
                         Organization + FAQPage JSON-LD for &lt;head&gt;
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => void copyFix("jsonLd", result.fixes.jsonLd)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-mono font-medium text-slate-100 hover:bg-white/12 transition-colors cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-mono font-medium text-slate-100 hover:bg-white/12 transition-colors duration-200 cursor-pointer"
                       >
                         {copiedTab === "jsonLd" ? (
                           <>
@@ -2019,7 +2026,7 @@ export default function AeoScannerClient() {
                       <button
                         type="button"
                         onClick={() => downloadFix("jsonLd", result.fixes.jsonLd)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-teal-400 px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-950 hover:bg-teal-300 transition-colors cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-teal-400 px-3 py-2 text-xs font-mono font-semibold text-slate-950 hover:bg-teal-300 transition-colors duration-200 cursor-pointer"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         {FIX_TABS[2].downloadLabel}
@@ -2101,7 +2108,7 @@ export default function AeoScannerClient() {
                       placeholder="e.g. adyen.com or ahrefs.com"
                       value={competitorInput}
                       onChange={(e) => setCompetitorInput(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-[#06080d] px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25"
+                      className="w-full min-h-[44px] rounded-xl border border-white/15 bg-[#06080d] px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25 transition-colors duration-200"
                     />
                   </div>
 
@@ -2110,7 +2117,7 @@ export default function AeoScannerClient() {
                       htmlFor="custom-buyer-prompt"
                       className="block text-xs font-mono font-medium uppercase tracking-wider text-slate-200"
                     >
-                      Buyer-Intent Prompt <span className="text-slate-400 normal-case">(optional)</span>
+                      Buyer-Intent Prompt <span className="text-slate-300 normal-case">(optional)</span>
                     </label>
                     <input
                       id="custom-buyer-prompt"
@@ -2118,7 +2125,7 @@ export default function AeoScannerClient() {
                       placeholder="Leave blank to auto-test 3 buyer comparison prompts"
                       value={customPrompt}
                       onChange={(e) => setCustomPrompt(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-[#06080d] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25"
+                      className="w-full min-h-[44px] rounded-xl border border-white/15 bg-[#06080d] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25 transition-colors duration-200"
                     />
                   </div>
 
@@ -2126,11 +2133,11 @@ export default function AeoScannerClient() {
                     <button
                       type="submit"
                       disabled={gapLoading || !competitorInput.trim()}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-teal-300 disabled:opacity-60 transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-teal-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-teal-300 disabled:opacity-60 transition-colors duration-200 cursor-pointer"
                     >
                       {gapLoading ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                           Checking AI…
                         </>
                       ) : (
@@ -2216,18 +2223,18 @@ export default function AeoScannerClient() {
 
                           {item.sources.length > 0 && (
                             <div className="flex flex-wrap items-center gap-2 pt-1">
-                              <span className="text-xs font-mono text-slate-400">Sources:</span>
+                              <span className="text-xs font-mono text-slate-300">Sources:</span>
                               {item.sources.map((src) => (
                                 <a
                                   key={src.url}
                                   href={src.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-md border border-white/12 bg-white/[0.04] px-2 py-0.5 text-xs font-mono text-sky-200 hover:border-teal-400/40 hover:text-teal-200 transition-colors max-w-[220px] truncate"
+                                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs font-mono text-sky-200 hover:border-teal-400/40 hover:text-teal-200 transition-colors duration-200 max-w-[240px] truncate"
                                   title={src.url}
                                 >
                                   <span className="truncate">{src.title}</span>
-                                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                                 </a>
                               ))}
                             </div>
@@ -2236,7 +2243,7 @@ export default function AeoScannerClient() {
                       ))}
                     </div>
 
-                    <p className="text-xs font-mono text-slate-400">
+                    <p className="text-xs font-mono text-slate-300">
                       Engine: {gapResult.engine} · Upgrade to Starter for weekly automated tracking across ChatGPT, Perplexity, Claude &amp; Gemini.
                     </p>
                   </div>
@@ -2261,7 +2268,7 @@ export default function AeoScannerClient() {
                 <div className="pt-1">
                   <a
                     href="#pricing"
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-slate-200 transition-colors"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-slate-200 transition-colors duration-200"
                   >
                     View Plans
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -2273,7 +2280,7 @@ export default function AeoScannerClient() {
               <div className="lg:col-span-5 relative rounded-xl border border-white/12 bg-[#090c13] p-4 overflow-hidden">
                 <div className="flex items-center justify-between text-xs font-mono text-slate-300 mb-3">
                   <span>Weekly Prompt Tracker</span>
-                  <span className="rounded-full border border-teal-400/35 bg-teal-400/12 px-2 py-0.5 text-[11px] text-teal-200">
+                  <span className="rounded-full border border-teal-400/35 bg-teal-400/12 px-2 py-0.5 text-xs text-teal-200">
                     Sample Output
                   </span>
                 </div>
@@ -2336,13 +2343,13 @@ export default function AeoScannerClient() {
               <div
                 role="group"
                 aria-label="Billing interval"
-                className="inline-flex items-center rounded-xl border border-white/15 bg-[#0d111a] p-1 text-xs font-medium self-start"
+                className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-[#0d111a] p-1 text-xs font-medium self-start"
               >
                 <button
                   type="button"
                   aria-pressed={!annualBilling}
                   onClick={() => setAnnualBilling(false)}
-                  className={`rounded-lg px-3.5 py-2 transition-colors cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center rounded-lg px-4 py-2 transition-colors duration-200 cursor-pointer ${
                     !annualBilling ? "bg-white/15 text-white" : "text-slate-300 hover:text-white"
                   }`}
                 >
@@ -2352,12 +2359,12 @@ export default function AeoScannerClient() {
                   type="button"
                   aria-pressed={annualBilling}
                   onClick={() => setAnnualBilling(true)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 transition-colors cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 py-2 transition-colors duration-200 cursor-pointer ${
                     annualBilling ? "bg-white/15 text-white" : "text-slate-300 hover:text-white"
                   }`}
                 >
                   Annual
-                  <span className="rounded bg-teal-400/15 px-1.5 py-0.5 text-[11px] font-mono text-teal-200">
+                  <span className="rounded bg-teal-400/15 px-1.5 py-0.5 text-xs font-mono text-teal-200">
                     -20%
                   </span>
                 </button>
@@ -2482,7 +2489,7 @@ export default function AeoScannerClient() {
                     <button
                       type="button"
                       onClick={focusScannerInput}
-                      className="mt-8 block w-full text-center rounded-xl px-4 py-3 text-sm font-semibold border border-white/15 bg-white/[0.06] text-white hover:bg-white/12 transition-colors cursor-pointer"
+                      className="mt-8 inline-flex min-h-[44px] w-full items-center justify-center text-center rounded-xl px-4 py-3 text-sm font-semibold border border-white/15 bg-white/[0.06] text-white hover:bg-white/12 transition-colors duration-200 cursor-pointer"
                     >
                       {tier.cta}
                     </button>
@@ -2490,7 +2497,7 @@ export default function AeoScannerClient() {
                     <button
                       type="button"
                       onClick={() => openTrialModal(tier.id === "agency" ? "agency" : "starter")}
-                      className={`mt-8 block w-full text-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+                      className={`mt-8 inline-flex min-h-[44px] w-full items-center justify-center text-center rounded-xl px-4 py-3 text-sm font-semibold transition-colors duration-200 cursor-pointer ${
                         tier.featured
                           ? "bg-teal-400 text-slate-950 hover:bg-teal-300"
                           : "border border-white/15 bg-white/[0.06] text-white hover:bg-white/12"
@@ -2527,7 +2534,7 @@ export default function AeoScannerClient() {
             <div className="flex items-center gap-2 shrink-0">
               <a
                 href="#fix-pack"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-400 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-teal-300 transition-colors"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-teal-400 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-950 hover:bg-teal-300 transition-colors duration-200"
               >
                 View Fix Pack
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -2536,7 +2543,7 @@ export default function AeoScannerClient() {
                 type="button"
                 onClick={() => setStickyDismissed(true)}
                 aria-label="Dismiss Fix Pack bar"
-                className="rounded-lg border border-white/15 p-2 text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-white/15 text-slate-300 hover:text-white hover:bg-white/10 transition-colors duration-200 cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -2548,8 +2555,8 @@ export default function AeoScannerClient() {
       <footer className="no-print border-t border-white/[0.08] py-8 px-4 sm:px-6">
         <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-slate-300">
           <span>AEO Radar · Precision AI Search Diagnostics</span>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/methodology" className="text-teal-300 hover:text-teal-200 underline underline-offset-2">
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link href="/methodology" className="inline-flex min-h-[44px] items-center text-teal-300 hover:text-teal-200 underline underline-offset-2 transition-colors duration-200">
               Scoring Methodology
             </Link>
             <span>Press ⌘K to focus scanner</span>
@@ -2578,7 +2585,7 @@ export default function AeoScannerClient() {
               <button
                 type="submit"
                 aria-label="Close modal"
-                className="rounded-lg border border-white/15 p-1.5 text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-white/15 text-slate-300 hover:text-white hover:bg-white/10 transition-colors duration-200 cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -2594,7 +2601,7 @@ export default function AeoScannerClient() {
               <form method="dialog">
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-teal-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-teal-300 transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] rounded-xl bg-teal-400 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-teal-300 transition-colors duration-200 cursor-pointer"
                 >
                   Done
                 </button>
@@ -2606,7 +2613,7 @@ export default function AeoScannerClient() {
                 <button
                   type="button"
                   onClick={() => setSelectedPlan("starter")}
-                  className={`rounded-lg py-2 transition-colors cursor-pointer ${
+                  className={`min-h-[44px] rounded-lg py-2 transition-colors duration-200 cursor-pointer ${
                     selectedPlan === "starter"
                       ? "bg-white/15 text-white"
                       : "text-slate-300 hover:text-white"
@@ -2617,7 +2624,7 @@ export default function AeoScannerClient() {
                 <button
                   type="button"
                   onClick={() => setSelectedPlan("agency")}
-                  className={`rounded-lg py-2 transition-colors cursor-pointer ${
+                  className={`min-h-[44px] rounded-lg py-2 transition-colors duration-200 cursor-pointer ${
                     selectedPlan === "agency"
                       ? "bg-white/15 text-white"
                       : "text-slate-300 hover:text-white"
@@ -2647,7 +2654,7 @@ export default function AeoScannerClient() {
                     placeholder="you@company.com"
                     value={leadEmail}
                     onChange={(e) => setLeadEmail(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-[#06080d] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25"
+                    className="w-full min-h-[44px] rounded-xl border border-white/15 bg-[#06080d] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25 transition-colors duration-200"
                   />
                 </div>
               </div>
@@ -2665,7 +2672,7 @@ export default function AeoScannerClient() {
                   placeholder="yoursite.com"
                   value={leadDomain}
                   onChange={(e) => setLeadDomain(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-[#06080d] px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25"
+                  className="w-full min-h-[44px] rounded-xl border border-white/15 bg-[#06080d] px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25 transition-colors duration-200"
                 />
               </div>
 
@@ -2682,11 +2689,11 @@ export default function AeoScannerClient() {
               <button
                 type="submit"
                 disabled={leadSubmitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-400 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-300 disabled:opacity-60 transition-colors cursor-pointer"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-teal-400 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-teal-300 disabled:opacity-60 transition-colors duration-200 cursor-pointer"
               >
                 {leadSubmitting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                     Saving…
                   </>
                 ) : (
