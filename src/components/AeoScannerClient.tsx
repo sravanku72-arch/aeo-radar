@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import type { AeoScanResult, AuditCheck, CheckStatus, CrawlerRule } from "@/lib/aeo-scanner";
 import type { CitationGapResponse } from "@/app/api/citation-gap/route";
+import { AEO_FAQ_ITEMS } from "@/lib/faq-data";
 
 const SAMPLE_DOMAINS = ["stripe.com", "vercel.com", "anthropic.com", "linear.app"];
 
@@ -2112,7 +2113,7 @@ export default function AeoScannerClient() {
                       id="competitor-domain-input"
                       type="text"
                       required
-                      placeholder="e.g. adyen.com or ahrefs.com"
+                      placeholder="e.g. ahrefs.com or semrush.com"
                       value={competitorInput}
                       onChange={(e) => setCompetitorInput(e.target.value)}
                       className="w-full min-h-[44px] rounded-xl border border-white/15 bg-[#06080d] px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-slate-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/25 transition-colors duration-200"
@@ -2514,6 +2515,41 @@ export default function AeoScannerClient() {
                     </button>
                   )}
                 </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Visible FAQ Section (mirrors FAQPage JSON-LD in layout.tsx) */}
+        <section id="faq" className="no-print border-t border-white/[0.08] py-16 px-4 sm:px-6">
+          <div className="mx-auto max-w-4xl">
+            <div className="max-w-2xl">
+              <p className="text-xs font-mono font-semibold uppercase tracking-wider text-teal-300">
+                FAQ
+              </p>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+                Common questions about Answer Engine Optimization
+              </h2>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              {AEO_FAQ_ITEMS.map((item, idx) => (
+                <details
+                  key={item.question}
+                  open={idx === 0}
+                  className="group surface-card rounded-2xl overflow-hidden"
+                >
+                  <summary className="list-none [&::-webkit-details-marker]:hidden flex min-h-[56px] w-full items-center justify-between gap-4 px-5 sm:px-6 py-4 text-left text-sm sm:text-base font-semibold text-white hover:bg-white/[0.03] transition-colors duration-200 cursor-pointer">
+                    <span>{item.question}</span>
+                    <ChevronDown
+                      className="h-4 w-4 text-teal-300 shrink-0 transition-transform duration-200 motion-reduce:transition-none group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <div className="border-t border-white/[0.07] px-5 sm:px-6 py-4 text-sm text-slate-300 leading-relaxed">
+                    {item.answer}
+                  </div>
+                </details>
               ))}
             </div>
           </div>

@@ -4,8 +4,10 @@
 
 ## Core Pages
 - [Live AEO Scanner](https://aeoradar.me/#scanner): Run a free ~4-second technical AEO audit on any public website
+- [Scoring Methodology](https://aeoradar.me/methodology): Transparent 100-point technical readiness formula, checked AI crawlers, and honest audit caveats
 - [Pricing Plans](https://aeoradar.me/#pricing): Free Scanner, Starter ($23/mo billed annually), and Agency ($63/mo billed annually)
-- [Extended Context](/llms-full.txt): Complete product overview, scoring methodology, and FAQ in Markdown
+- [Frequently Asked Questions](https://aeoradar.me/#faq): Answers on AEO vs SEO, llms.txt, technical readiness, and Competitor Citation Gap Analysis
+- [Extended Context](https://aeoradar.me/llms-full.txt): Complete product overview, scoring methodology, and FAQ in Markdown
 
 ## What AEO Radar Audits
 - **Discovery (45 pts):** AI crawler rules in robots.txt, /llms.txt, /llms-full.txt, and XML sitemap

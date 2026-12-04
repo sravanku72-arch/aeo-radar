@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { AEO_FAQ_ITEMS } from "@/lib/faq-data";
 import "./globals.css";
 
 const inter = Inter({
@@ -59,16 +60,14 @@ const AEO_JSON_LD = {
     },
     {
       "@type": "FAQPage",
-      mainEntity: [
-        {
-          "@type": "Question",
-          name: "What does AEO Radar do?",
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: "AEO Radar audits whether ChatGPT, Perplexity, Claude, and Gemini can crawl, parse, and cite your website, and generates downloadable llms.txt, robots.txt, and JSON-LD fixes.",
-          },
+      mainEntity: AEO_FAQ_ITEMS.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
         },
-      ],
+      })),
     },
   ],
 };
