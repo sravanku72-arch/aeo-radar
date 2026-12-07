@@ -76,7 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased dark`}
+      className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
         <link rel="alternate" type="text/markdown" href="/llms.txt" />
@@ -85,7 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(AEO_JSON_LD) }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#06080d] text-[#f4f6fa]">
+      <body className="min-h-full flex flex-col bg-white text-[#111827]">
         {children}
         <Analytics />
       </body>

@@ -1,27 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  accent-color: #2dd4bf;
-  scrollbar-color: #475569 #0b0f17;
+  color-scheme: light;
+  accent-color: #0f766e;
+  scrollbar-color: #cbd5e1 #f8fafc;
 
-  --bg-canvas: #06080d;
-  --bg-surface: #0d111a;
-  --bg-elevated: #141a26;
-  --bg-panel: #090c13;
+  --bg-canvas: #ffffff;
+  --bg-surface: #f8fafc;
+  --bg-surface-alt: #f9fafb;
+  --bg-elevated: #ffffff;
+  --bg-panel: #f8fafc;
 
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-control: rgba(255, 255, 255, 0.18);
-  --border-strong: rgba(255, 255, 255, 0.28);
+  --border-hairline: #e5e7eb;
+  --border-control: #d1d5db;
+  --border-strong: #9ca3af;
 
-  --text-primary: #f4f6fa;
-  --text-secondary: #cbd5e1;
-  --text-muted: #a8b3c7;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #64748b;
 
-  --accent-signal: #2dd4bf;
-  --accent-signal-soft: color-mix(in oklab, #2dd4bf 14%, transparent);
-  --accent-warn: #fbbf24;
-  --accent-danger: #fb7185;
+  --accent-signal: #0d9488;
+  --accent-signal-strong: #0f766e;
+  --accent-signal-hover: #115e59;
+  --accent-signal-soft: #f0fdfa;
+  --accent-signal-border: #99f6e4;
+
+  --accent-success: #047857;
+  --accent-success-soft: #ecfdf5;
+  --accent-warn: #b45309;
+  --accent-warn-soft: #fffbeb;
+  --accent-danger: #b91c1c;
+  --accent-danger-soft: #fef2f2;
+
+  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-sm: 0 4px 12px -2px rgba(17, 24, 39, 0.05), 0 1px 3px rgba(17, 24, 39, 0.04);
+  --shadow-md: 0 12px 32px -8px rgba(17, 24, 39, 0.08), 0 2px 6px rgba(17, 24, 39, 0.04);
+  --shadow-lg: 0 24px 56px -16px rgba(17, 24, 39, 0.1), 0 4px 12px rgba(17, 24, 39, 0.04);
 }
 
 @theme inline {
@@ -42,6 +56,8 @@ body {
   font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
 
@@ -51,7 +67,7 @@ body {
   outline-offset: 2px;
 }
 
-/* Score dial arc motion (150-250ms, reduced-motion safe) */
+/* Score dial arc motion (240ms, reduced-motion safe) */
 .score-dial-arc {
   transition: stroke-dashoffset 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -77,36 +93,32 @@ body {
 }
 
 ::selection {
-  background-color: rgba(45, 212, 191, 0.28);
-  color: #f0fdfa;
+  background-color: #ccfbf1;
+  color: #111827;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle architectural grid backdrop */
+/* Subtle architectural grid backdrop (light Apple Minimal) */
 .bg-instrument-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(17, 24, 39, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 39, 0.03) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 
 .surface-card {
-  background-color: var(--bg-surface);
+  background-color: var(--bg-canvas);
   border: 1px solid var(--border-hairline);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 24px 64px -28px rgba(0, 0, 0, 0.85);
+  box-shadow: var(--shadow-sm);
 }
 
 .surface-elevated {
   background-color: var(--bg-elevated);
-  border: 1px solid var(--border-control);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 28px 70px -24px rgba(0, 0, 0, 0.9);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-md);
 }
 
 /* Subtle radar sweep animation (respects reduced motion) */
@@ -148,8 +160,8 @@ body {
 }
 
 :is(.aeo-input:user-invalid, .aeo-input.user-invalid-fallback) {
-  border-color: rgba(251, 113, 133, 0.85);
-  background-color: rgba(136, 19, 55, 0.18);
+  border-color: #dc2626;
+  background-color: #fef2f2;
 }
 
 :is(.aeo-input:user-invalid, .aeo-input.user-invalid-fallback) ~ .error-msg {
@@ -157,7 +169,7 @@ body {
 }
 
 .aeo-input:user-valid {
-  border-color: rgba(45, 212, 191, 0.65);
+  border-color: #0d9488;
 }
 
 /* Accessible tabs with CSS Anchor Positioning animated border underline */
@@ -175,7 +187,7 @@ body {
   inset-block-end: 0;
   inset-inline-start: anchor(self-start);
   inset-inline-end: anchor(self-end);
-  border-block-end: 2px solid var(--accent-signal);
+  border-block-end: 2px solid var(--accent-signal-strong);
   pointer-events: none;
 }
 
@@ -188,12 +200,13 @@ body {
 .aeo-tab {
   position: relative;
   flex: none;
+  min-height: 44px;
   padding: 0.75rem 1.125rem;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease;
 }
 
 .aeo-tab:hover {
@@ -203,11 +216,12 @@ body {
 .aeo-tab:focus-visible {
   outline: 2px solid var(--accent-signal);
   outline-offset: -2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .aeo-tab[aria-selected="true"] {
-  color: #ffffff;
+  color: var(--accent-signal-strong);
+  font-weight: 600;
   anchor-name: --active-fix-tab;
 }
 
@@ -217,7 +231,7 @@ body {
   }
 
   .aeo-tab[aria-selected="true"] {
-    border-block-end: 2px solid var(--accent-signal);
+    border-block-end: 2px solid var(--accent-signal-strong);
   }
 }
 
@@ -235,7 +249,7 @@ body {
   }
 }
 
-/* Native modal <dialog> scroll containment & backdrop (modern-web-guidance: dialog) */
+/* Native modal <dialog> scroll containment & crisp light backdrop */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -243,8 +257,9 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(4, 6, 10, 0.78);
-  backdrop-filter: blur(6px);
+  background-color: rgba(17, 24, 39, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 /* Clean White-Label Client PDF Print Styles */
@@ -255,7 +270,7 @@ dialog::backdrop {
 
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #111827 !important;
   }
 
   .no-print {
@@ -269,19 +284,19 @@ dialog::backdrop {
   .surface-card,
   .surface-elevated {
     background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
+    border: 1px solid #d1d5db !important;
     box-shadow: none !important;
-    color: #0f172a !important;
+    color: #111827 !important;
     break-inside: avoid;
   }
 
   article {
-    background: #f8fafc !important;
-    border: 1px solid #cbd5e1 !important;
+    background: #f9fafb !important;
+    border: 1px solid #d1d5db !important;
     break-inside: avoid;
   }
 
   * {
-    color: #0f172a !important;
+    color: #111827 !important;
   }
 }
