@@ -18,9 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://aeoradar.me"),
-  title: "AEO Radar — Precision AI Search & Citation Diagnostics",
+  title: "AEO Radar — Free AI Search Visibility & Citation Audit",
   description:
-    "Audit whether ChatGPT, Claude, Gemini, and Perplexity can crawl, parse, and cite your website. Instant AEO score with downloadable llms.txt, robots.txt, and JSON-LD fixes.",
+    "Check if ChatGPT, Claude, Gemini, and Perplexity can read and cite your site. Get a free AEO score plus ready-to-upload llms.txt and schema fixes.",
   openGraph: {
     title: "AEO Radar — See what AI search sees before it cites your rival",
     description:
@@ -49,14 +49,42 @@ const AEO_JSON_LD = {
     {
       "@type": "SoftwareApplication",
       name: "AEO Radar",
-      applicationCategory: "DeveloperApplication",
+      applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       url: "https://aeoradar.me",
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
+      description:
+        "Live Answer Engine Optimization (AEO) scanner, AI crawler checker, Fix Pack generator, and Competitor Citation Gap monitor.",
+      featureList: [
+        "Instant 0-100 AI Search Visibility Audit",
+        "AI Crawler Access Matrix (OAI-SearchBot, GPTBot, PerplexityBot, ClaudeBot, Google-Extended, Applebot-Extended)",
+        "Auto-generated downloadable llms.txt, robots.txt, and JSON-LD Fix Packs",
+        "Live Competitor Citation Gap Analysis",
+        "White-Label Client PDF Audit Reports",
+        "Weekly Automated AI Visibility Monitoring",
+      ],
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Free Scanner",
+          price: "0",
+          priceCurrency: "USD",
+          url: "https://aeoradar.me/#pricing",
+        },
+        {
+          "@type": "Offer",
+          name: "Starter Plan",
+          price: "23",
+          priceCurrency: "USD",
+          url: "https://aeoradar.me/#pricing",
+        },
+        {
+          "@type": "Offer",
+          name: "Agency Plan",
+          price: "63",
+          priceCurrency: "USD",
+          url: "https://aeoradar.me/#pricing",
+        },
+      ],
     },
     {
       "@type": "FAQPage",
