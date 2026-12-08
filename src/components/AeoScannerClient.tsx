@@ -1208,7 +1208,7 @@ export default function AeoScannerClient() {
                   Instant Visibility Report
                 </p>
                 <h2 className="text-[1.75rem] sm:text-[2.5rem] font-bold tracking-[-0.025em] text-slate-900 leading-[1.15] [text-wrap:balance]">
-                  Clear answers. Prioritized fixes.
+                  Know your score and what to fix first
                 </h2>
                 <p className="mt-3.5 max-w-[600px] mx-auto text-base sm:text-[1.0625rem] text-[#4b5563] leading-relaxed [text-wrap:balance]">
                   See your visibility score, which AI assistants can access your site, and the
