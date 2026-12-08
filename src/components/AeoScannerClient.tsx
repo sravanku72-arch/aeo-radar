@@ -1028,7 +1028,7 @@ export default function AeoScannerClient() {
                 </div>
               </div>
 
-              <h1 className="text-[2.25rem] sm:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#111827] leading-[1.08]">
+              <h1 className="text-[2.25rem] sm:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#111827] leading-[1.08] [text-wrap:balance]">
                 See if AI search{" "}
                 <span className="text-brand-gradient">recommends your business.</span>
               </h1>
@@ -1201,18 +1201,18 @@ export default function AeoScannerClient() {
 
         {/* Pre-Scan Sample Report Section */}
         {!result && !loading && (
-          <section id="sample-report" className="no-print bg-white py-14 sm:py-20">
+          <section id="sample-report" className="no-print bg-white pt-10 pb-14 sm:pt-12 sm:pb-20">
             <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
-              <div className="max-w-[640px] mx-auto text-center mb-12">
-                <p className="text-[13px] font-semibold text-[#0f766e] tracking-wide mb-2.5">
+              <div className="max-w-[760px] mx-auto text-center mb-10">
+                <p className="inline-flex items-center rounded-full border border-indigo-200/80 bg-indigo-50/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-700 mb-3.5">
                   Instant Visibility Report
                 </p>
-                <h2 className="text-[1.75rem] sm:text-[2.5rem] font-bold tracking-[-0.025em] text-[#111827] leading-[1.15]">
-                  Plain-English answers, not cryptic logs.
+                <h2 className="text-[1.75rem] sm:text-[2.5rem] font-bold tracking-[-0.025em] text-slate-900 leading-[1.15] [text-wrap:balance]">
+                  Clear answers. Prioritized fixes.
                 </h2>
-                <p className="mt-3.5 text-base sm:text-[1.0625rem] text-[#4b5563] leading-relaxed">
-                  See your exact score, which AI assistants can read your site, and the 3 fixes
-                  that move the needle fastest.
+                <p className="mt-3.5 max-w-[600px] mx-auto text-base sm:text-[1.0625rem] text-[#4b5563] leading-relaxed [text-wrap:balance]">
+                  See your visibility score, which AI assistants can access your site, and the
+                  highest-impact fixes to deploy first.
                 </p>
               </div>
 
@@ -2604,7 +2604,7 @@ export default function AeoScannerClient() {
               <p className="text-[13px] font-semibold text-[#0f766e] tracking-wide mb-2.5">
                 Simple Pricing
               </p>
-              <h2 className="text-[1.75rem] sm:text-[2.5rem] font-bold tracking-[-0.025em] text-[#111827] leading-[1.15]">
+              <h2 className="text-[1.75rem] sm:text-[2.5rem] font-bold tracking-[-0.025em] text-[#111827] leading-[1.15] [text-wrap:balance]">
                 Start free. Upgrade when you want weekly tracking.
               </h2>
               <p className="mt-3.5 text-base sm:text-[1.0625rem] text-[#4b5563]">
@@ -2805,7 +2805,7 @@ export default function AeoScannerClient() {
               <p className="text-[13px] font-semibold text-[#0f766e] tracking-wide mb-2.5">
                 FAQ
               </p>
-              <h2 className="text-[1.75rem] sm:text-[2.25rem] font-bold tracking-[-0.025em] text-[#111827] leading-[1.15]">
+              <h2 className="text-[1.75rem] sm:text-[2.25rem] font-bold tracking-[-0.025em] text-[#111827] leading-[1.15] [text-wrap:balance]">
                 Frequently Asked Questions
               </h2>
             </div>
@@ -2914,7 +2914,7 @@ export default function AeoScannerClient() {
               <p className="text-xs font-semibold text-[#0f766e]">
                 {selectedPlan === "agency" ? "Agency Plan" : "Starter · 7-Day Free Trial"}
               </p>
-              <h2 id={modalTitleId} className="mt-1 text-xl font-bold text-[#111827] tracking-tight">
+              <h2 id={modalTitleId} className="mt-1 text-xl font-bold text-[#111827] tracking-tight [text-wrap:balance]">
                 Start Weekly AI Visibility Tracking
               </h2>
             </div>
