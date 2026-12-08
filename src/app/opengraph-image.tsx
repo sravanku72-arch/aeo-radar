@@ -24,25 +24,23 @@ export default function OpenGraphImage() {
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-            <div
-              style={{
-                width: "48px",
-                height: "48px",
-                borderRadius: "12px",
-                backgroundColor: "rgba(45, 212, 191, 0.14)",
-                border: "1px solid rgba(45, 212, 191, 0.45)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#2dd4bf",
-              }}
-            >
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" strokeWidth="2">
-                <circle cx="12" cy="12" r="9" />
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 12 L19 5" />
-              </svg>
-            </div>
+            <svg width="48" height="48" viewBox="0 0 40 40" fill="none">
+              <rect width="40" height="40" rx="10" fill="#0f172a" stroke="#1e293b" strokeWidth="1" />
+              <path
+                d="M20 7.5A12.5 12.5 0 1 0 32.5 20"
+                stroke="#0d9488"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <path
+                d="M20 13A7 7 0 1 0 27 20"
+                stroke="#2dd4bf"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <circle cx="29" cy="11" r="3" fill="#38bdf8" />
+              <circle cx="20" cy="20" r="2.5" fill="#ffffff" />
+            </svg>
             <span style={{ fontSize: "28px", fontWeight: 700, letterSpacing: "-0.02em" }}>
               AEO Radar
             </span>

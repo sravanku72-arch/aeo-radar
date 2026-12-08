@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Radar,
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
@@ -10,6 +9,7 @@ import {
   Bot,
   FileCode2,
 } from "lucide-react";
+import AeoLogoMark from "@/components/AeoLogoMark";
 
 export const metadata: Metadata = {
   title: "Methodology & Scoring Transparency — AEO Radar",
@@ -62,9 +62,7 @@ export default function MethodologyPage() {
             href="/"
             className="inline-flex min-h-[44px] items-center gap-2.5 rounded-xl text-[#111827] hover:opacity-85 transition-opacity duration-200"
           >
-            <span className="h-8 w-8 rounded-[9px] bg-gradient-to-br from-teal-700 via-sky-700 to-indigo-600 flex items-center justify-center text-white shadow-xs shrink-0">
-              <Radar className="h-4 w-4" aria-hidden="true" />
-            </span>
+            <AeoLogoMark className="h-8 w-8 shrink-0 shadow-xs rounded-[9px]" />
             <span className="text-base font-semibold tracking-tight">AEO Radar</span>
           </Link>
 

@@ -38,6 +38,7 @@ import {
 import type { AeoScanResult, AuditCheck, CheckStatus, CrawlerRule } from "@/lib/aeo-scanner";
 import type { CitationGapResponse } from "@/app/api/citation-gap/route";
 import { AEO_FAQ_ITEMS } from "@/lib/faq-data";
+import AeoLogoMark from "@/components/AeoLogoMark";
 
 const SAMPLE_DOMAINS = ["stripe.com", "vercel.com", "anthropic.com", "linear.app"];
 
@@ -925,9 +926,7 @@ export default function AeoScannerClient() {
             href="#scanner"
             className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg transition-opacity duration-200 hover:opacity-85 shrink-0"
           >
-            <span className="h-8 w-8 rounded-[9px] bg-[#111827] text-white flex items-center justify-center shrink-0">
-              <Radar className="h-4 w-4" aria-hidden="true" />
-            </span>
+            <AeoLogoMark className="h-8 w-8 shrink-0 shadow-xs rounded-[9px]" />
             <span className="text-[1.0625rem] font-bold tracking-tight text-[#111827] whitespace-nowrap">
               AEO Radar
             </span>
