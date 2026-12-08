@@ -359,14 +359,14 @@ function renderCodeLine(line: string, tab: FixTab, wrapLines: boolean) {
 
   if (tab === "robotsTxt") {
     if (trimmed.startsWith("#")) {
-      return <span className={`${wrapClass} text-[#6b7280]`}>{line}</span>;
+      return <span className={`${wrapClass} text-slate-400`}>{line}</span>;
     }
     if (/^(User-agent|Allow|Disallow|Sitemap):/i.test(trimmed)) {
       const idx = line.indexOf(":");
       return (
         <span className={wrapClass}>
-          <span className="text-[#0f766e] font-semibold">{line.slice(0, idx + 1)}</span>
-          <span className="text-[#111827]">{line.slice(idx + 1)}</span>
+          <span className="text-teal-300 font-semibold">{line.slice(0, idx + 1)}</span>
+          <span className="text-sky-300">{line.slice(idx + 1)}</span>
         </span>
       );
     }
@@ -374,22 +374,22 @@ function renderCodeLine(line: string, tab: FixTab, wrapLines: boolean) {
 
   if (tab === "llmsTxt") {
     if (trimmed.startsWith("#")) {
-      return <span className={`${wrapClass} text-[#0f766e] font-semibold`}>{line}</span>;
+      return <span className={`${wrapClass} text-teal-300 font-semibold`}>{line}</span>;
     }
     if (trimmed.startsWith(">")) {
-      return <span className={`${wrapClass} text-[#374151]`}>{line}</span>;
+      return <span className={`${wrapClass} text-slate-300`}>{line}</span>;
     }
     if (trimmed.startsWith("- ")) {
       const linkMatch = /^(- \[[^\]]+\]\([^)]+\))(.*)$/.exec(line);
       if (linkMatch) {
         return (
           <span className={wrapClass}>
-            <span className="text-[#0369a1] font-medium">{linkMatch[1]}</span>
-            <span className="text-[#4b5563]">{linkMatch[2]}</span>
+            <span className="text-sky-300 font-medium">{linkMatch[1]}</span>
+            <span className="text-amber-200">{linkMatch[2]}</span>
           </span>
         );
       }
-      return <span className={`${wrapClass} text-[#0369a1]`}>{line}</span>;
+      return <span className={`${wrapClass} text-sky-300`}>{line}</span>;
     }
   }
 
@@ -398,16 +398,24 @@ function renderCodeLine(line: string, tab: FixTab, wrapLines: boolean) {
     if (keyMatch) {
       return (
         <span className={wrapClass}>
-          <span className="text-[#0f766e] font-medium">{keyMatch[1]}</span>
-          <span className="text-[#6b7280]">{keyMatch[2]}</span>
-          <span className="text-[#b45309]">{keyMatch[3]}</span>
+          <span className="text-teal-300 font-medium">{keyMatch[1]}</span>
+          <span className="text-slate-400">{keyMatch[2]}</span>
+          <span className="text-amber-200">{keyMatch[3]}</span>
         </span>
       );
     }
   }
 
-  return <span className={`${wrapClass} text-[#111827]`}>{line}</span>;
+  return <span className={`${wrapClass} text-slate-100`}>{line}</span>;
 }
+
+const SAMPLE_LLMS_PREVIEW = `# Stripe
+> Financial infrastructure platform for businesses of all sizes.
+
+## Core Pages
+- [Payments](https://stripe.com/payments): Accept cards, wallets, and local methods worldwide.
+- [Billing](https://stripe.com/billing): Subscriptions, invoicing, and usage-based pricing.
+- [Documentation](https://docs.stripe.com): API references, SDKs, and integration guides.`;
 
 export default function AeoScannerClient() {
   const [urlInput, setUrlInput] = useState("");
@@ -1009,18 +1017,20 @@ export default function AeoScannerClient() {
         <section
           id="scanner"
           ref={scannerRef}
-          className="no-print bg-white pt-14 pb-12 sm:pt-24 sm:pb-16"
+          className="no-print bg-hero-mesh pt-14 pb-12 sm:pt-24 sm:pb-16 border-b border-slate-200/60"
         >
           <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
             <div className="max-w-3xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#99f6e4] bg-[#f0fdfa] px-3.5 py-1.5 text-[13px] font-semibold text-[#0f766e] mb-6">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#0f766e]" aria-hidden="true" />
-                AI Search Visibility Check
+              <div className="inline-flex rounded-full bg-gradient-to-r from-teal-400/50 via-sky-400/50 to-indigo-400/50 p-[1px] shadow-xs mb-6">
+                <div className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-teal-50/95 via-white to-indigo-50/95 px-3.5 py-1.5 text-[13px] font-semibold text-teal-800">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
+                  AI Search Visibility Check
+                </div>
               </div>
 
               <h1 className="text-[2.25rem] sm:text-[3.5rem] font-extrabold tracking-[-0.03em] text-[#111827] leading-[1.08]">
                 See if AI search{" "}
-                <span className="text-[#0f766e]">recommends your business.</span>
+                <span className="text-brand-gradient">recommends your business.</span>
               </h1>
 
               <p className="mt-5 text-base sm:text-[1.125rem] text-[#4b5563] max-w-[610px] mx-auto leading-[1.65]">
@@ -1084,7 +1094,7 @@ export default function AeoScannerClient() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#0f766e] px-6 py-3 text-[15px] font-semibold text-white hover:bg-[#115e59] disabled:opacity-60 transition-colors duration-200 cursor-pointer shrink-0"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-3 text-[15px] font-semibold text-white hover:from-teal-700 hover:to-cyan-700 shadow-md shadow-teal-600/20 disabled:opacity-60 transition-all duration-200 cursor-pointer shrink-0"
                   >
                     {loading ? (
                       <>
@@ -1258,7 +1268,9 @@ export default function AeoScannerClient() {
                             verdict: "Fair",
                             desc: "Can AI assistants visit and find your key pages?",
                             pct: 53,
-                            barClass: "bg-[#d97706]",
+                            barClass: "bg-teal-600",
+                            icon: Bot,
+                            chipClass: "bg-teal-50 text-teal-700 ring-teal-200",
                           },
                           {
                             name: "Page Readability",
@@ -1266,7 +1278,9 @@ export default function AeoScannerClient() {
                             verdict: "Strong",
                             desc: "Can AI read your copy cleanly without missing text?",
                             pct: 90,
-                            barClass: "bg-[#0f766e]",
+                            barClass: "bg-indigo-600",
+                            icon: FileCode2,
+                            chipClass: "bg-indigo-50 text-indigo-700 ring-indigo-200",
                           },
                           {
                             name: "Business Info",
@@ -1274,34 +1288,44 @@ export default function AeoScannerClient() {
                             verdict: "Needs work",
                             desc: "Does your site clearly state what you do and who you serve?",
                             pct: 47,
-                            barClass: "bg-[#d97706]",
+                            barClass: "bg-violet-600",
+                            icon: ShieldCheck,
+                            chipClass: "bg-violet-50 text-violet-700 ring-violet-200",
                           },
-                        ].map((pillar) => (
-                          <div
-                            key={pillar.name}
-                            className="rounded-2xl border border-[#e5e7eb] bg-[#f8fafc] p-4 flex flex-col justify-between"
-                          >
-                            <div>
-                              <div className="flex items-center justify-between gap-2 mb-1.5">
-                                <span className="text-sm font-semibold text-[#111827]">
-                                  {pillar.name}
-                                </span>
-                                <span className="font-mono text-xs font-semibold text-[#111827] tabular-nums">
-                                  {pillar.score}
-                                </span>
+                        ].map((pillar) => {
+                          const PillarIcon = pillar.icon;
+                          return (
+                            <div
+                              key={pillar.name}
+                              className="rounded-2xl border border-[#e5e7eb] bg-[#f8fafc] p-4 flex flex-col justify-between"
+                            >
+                              <div>
+                                <div className="flex items-center justify-between gap-2 mb-2">
+                                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#111827] min-w-0">
+                                    <span
+                                      className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ring-1 ring-inset shrink-0 ${pillar.chipClass}`}
+                                    >
+                                      <PillarIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                                    </span>
+                                    <span className="truncate">{pillar.name}</span>
+                                  </span>
+                                  <span className="font-mono text-xs font-semibold text-[#111827] tabular-nums shrink-0">
+                                    {pillar.score}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-[#6b7280] leading-relaxed mb-3">
+                                  {pillar.desc}
+                                </p>
                               </div>
-                              <p className="text-xs text-[#6b7280] leading-relaxed mb-3">
-                                {pillar.desc}
-                              </p>
+                              <div className="h-1.5 w-full rounded-full bg-[#e5e7eb] overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${pillar.barClass}`}
+                                  style={{ width: `${pillar.pct}%` }}
+                                />
+                              </div>
                             </div>
-                            <div className="h-1.5 w-full rounded-full bg-[#e5e7eb] overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${pillar.barClass}`}
-                                style={{ width: `${pillar.pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -1418,26 +1442,76 @@ export default function AeoScannerClient() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Pre-Scan Code Preview (Stripe Docs dark obsidian-slate contrast) */}
+                  <div className="pt-7 border-t border-[#e5e7eb]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <h3 className="text-base sm:text-lg font-bold tracking-tight text-[#111827]">
+                        Ready-to-Upload Fix Preview
+                      </h3>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-semibold text-indigo-700">
+                        Auto-generated for your domain
+                      </span>
+                    </div>
+                    <div className="rounded-2xl border border-slate-800 bg-[#0f172a] text-slate-100 overflow-hidden shadow-lg shadow-slate-900/10">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono text-xs sm:text-sm font-semibold text-slate-100">
+                            llms.txt
+                          </span>
+                          <span className="hidden sm:inline text-xs text-slate-400">
+                            AI Guide File · Upload to your website root
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={focusScannerInput}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-3.5 py-2 text-xs font-semibold text-white hover:from-teal-500 hover:to-cyan-500 transition-all duration-200 cursor-pointer shrink-0"
+                        >
+                          Generate for My Site
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="p-4 overflow-x-auto">
+                        <pre className="text-xs sm:text-[13px] font-mono leading-relaxed">
+                          {SAMPLE_LLMS_PREVIEW.split("\n").map((line, i) => (
+                            <div key={i} className="flex items-start">
+                              <span
+                                aria-hidden="true"
+                                className="select-none w-7 pr-3 text-right text-slate-500 tabular-nums shrink-0"
+                              >
+                                {i + 1}
+                              </span>
+                              <div className="min-w-0 flex-1">
+                                {renderCodeLine(line, "llmsTxt", true)}
+                              </div>
+                            </div>
+                          ))}
+                        </pre>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
               {/* Pre-Scan Executive Weekly Tracking Banner */}
-              <div className="mt-8 rounded-3xl bg-[#111827] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="mt-8 rounded-3xl border border-teal-200/80 ring-1 ring-indigo-500/10 bg-gradient-to-br from-teal-50/70 via-white to-indigo-50/60 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-sm">
                 <div className="max-w-[560px]">
-                  <p className="text-[13px] font-semibold text-[#5eead4] mb-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-semibold text-indigo-700 mb-3">
+                    <Sparkles className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
                     Weekly AI Visibility Tracking
-                  </p>
-                  <h3 className="text-xl sm:text-[1.375rem] font-bold tracking-tight text-white">
+                  </span>
+                  <h3 className="text-xl sm:text-[1.375rem] font-bold tracking-tight text-[#111827]">
                     Know the moment ChatGPT or Perplexity recommends a rival instead of you
                   </h3>
-                  <p className="mt-2 text-[15px] text-[#d1d5db] leading-relaxed">
+                  <p className="mt-2 text-[15px] text-[#4b5563] leading-relaxed">
                     Automatically test real customer questions every week across ChatGPT, Claude,
                     Gemini, and Perplexity. Spot drops early and export clean PDF reports.
                   </p>
                 </div>
                 <a
                   href="#pricing"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#0f766e] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0d9488] transition-colors duration-200 shrink-0"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-teal-600 to-cyan-600 px-6 py-2.5 text-sm font-semibold text-white hover:from-teal-700 hover:to-cyan-700 shadow-md shadow-teal-600/20 transition-all duration-200 shrink-0"
                 >
                   See Plans
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -1733,20 +1807,23 @@ export default function AeoScannerClient() {
                           sub: "Can AI assistants visit and find your key pages?",
                           data: result.layerScores.discovery,
                           icon: Bot,
+                          chipClass: "bg-teal-50 text-teal-700 ring-teal-200",
                         },
                         {
                           name: "Page Readability",
                           sub: "Can AI read your copy cleanly without missing text?",
                           data: result.layerScores.parsability,
                           icon: FileCode2,
+                          chipClass: "bg-indigo-50 text-indigo-700 ring-indigo-200",
                         },
                         {
                           name: "Business Info",
                           sub: "Does your site clearly state what you do and who you serve?",
                           data: result.layerScores.capability,
                           icon: ShieldCheck,
+                          chipClass: "bg-violet-50 text-violet-700 ring-violet-200",
                         },
-                      ].map(({ name, sub, data, icon: Icon }) => {
+                      ].map(({ name, sub, data, icon: Icon, chipClass }) => {
                         const pct = Math.round((data.score / data.max) * 100);
                         const verdict = getLayerVerdict(pct);
                         const barColor =
@@ -1763,12 +1840,16 @@ export default function AeoScannerClient() {
                           >
                             <div className="space-y-2">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#111827]">
-                                  <Icon className="h-4 w-4 text-[#0f766e] shrink-0" aria-hidden="true" />
-                                  {name}
+                                <span className="inline-flex items-center gap-2 text-sm font-semibold text-[#111827] min-w-0">
+                                  <span
+                                    className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ring-1 ring-inset shrink-0 ${chipClass}`}
+                                  >
+                                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </span>
+                                  <span className="truncate">{name}</span>
                                 </span>
                                 <span
-                                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${verdict.tone} ${verdict.pillBg}`}
+                                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold shrink-0 ${verdict.tone} ${verdict.pillBg}`}
                                 >
                                   {verdict.label}
                                 </span>
@@ -2101,29 +2182,29 @@ export default function AeoScannerClient() {
                   ).map(({ tab, meta, subtitle, code }) => (
                     <div
                       key={tab}
-                      className="rounded-2xl border border-[#e5e7eb] bg-[#f8fafc] overflow-hidden flex flex-col"
+                      className="rounded-2xl border border-slate-800 bg-[#0f172a] text-slate-100 overflow-hidden flex flex-col shadow-lg shadow-slate-900/10"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e7eb] bg-white px-4 py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-3">
                         <div className="min-w-0">
-                          <p className="font-mono text-sm font-bold text-[#111827]">
+                          <p className="font-mono text-sm font-bold text-slate-100">
                             {meta.downloadName}
                           </p>
-                          <p className="text-xs text-[#6b7280] mt-0.5">{subtitle}</p>
+                          <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
                         </div>
                         <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
                           <button
                             type="button"
                             onClick={() => void copyFix(tab, code)}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#f8fafc] transition-colors duration-200 cursor-pointer"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-700 transition-colors duration-200 cursor-pointer"
                           >
                             {copiedTab === tab ? (
                               <>
-                                <Check className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
+                                <Check className="h-3.5 w-3.5 text-teal-300" aria-hidden="true" />
                                 Copied
                               </>
                             ) : (
                               <>
-                                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                <Copy className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
                                 Copy
                               </>
                             )}
@@ -2131,7 +2212,7 @@ export default function AeoScannerClient() {
                           <button
                             type="button"
                             onClick={() => downloadFix(tab, code)}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#0f766e] px-3 py-2 text-xs font-semibold text-white hover:bg-[#115e59] transition-colors duration-200 cursor-pointer"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-3 py-2 text-xs font-semibold text-white hover:from-teal-500 hover:to-cyan-500 transition-all duration-200 cursor-pointer"
                           >
                             <Download className="h-3.5 w-3.5" aria-hidden="true" />
                             {meta.downloadLabel}
@@ -2139,19 +2220,19 @@ export default function AeoScannerClient() {
                         </div>
                       </div>
 
-                      <div className="relative flex-1">
+                      <div className="relative flex-1 bg-[#0f172a]">
                         <div
                           key={`${result.hostname}-${tab}`}
                           className={`p-4 pb-8 max-h-[340px] overflow-y-auto ${
                             wrapLines ? "overflow-x-hidden" : "overflow-x-auto"
                           }`}
                         >
-                          <pre className="text-xs sm:text-[13px] font-mono leading-relaxed">
+                          <pre className="text-xs sm:text-[13px] font-mono leading-relaxed text-slate-100">
                             {code.split("\n").map((line, i) => (
                               <div key={i} className="flex items-start">
                                 <span
                                   aria-hidden="true"
-                                  className="select-none w-8 pr-3 text-right text-[#9ca3af] tabular-nums shrink-0"
+                                  className="select-none w-8 pr-3 text-right text-slate-500 tabular-nums shrink-0"
                                 >
                                   {i + 1}
                                 </span>
@@ -2164,12 +2245,12 @@ export default function AeoScannerClient() {
                         </div>
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#f8fafc] to-transparent"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#0f172a] to-transparent"
                         />
                         {!wrapLines && (
                           <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#f8fafc] to-transparent"
+                            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#0f172a] to-transparent"
                           />
                         )}
                       </div>
@@ -2178,13 +2259,13 @@ export default function AeoScannerClient() {
                 </div>
 
                 {/* Full-Width Business & FAQ Info Snippet */}
-                <div className="rounded-2xl border border-[#e5e7eb] bg-[#f8fafc] overflow-hidden">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e7eb] bg-white px-4 py-3">
+                <div className="rounded-2xl border border-slate-800 bg-[#0f172a] text-slate-100 overflow-hidden shadow-lg shadow-slate-900/10">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-4 py-3">
                     <div className="min-w-0">
-                      <p className="font-mono text-sm font-bold text-[#111827]">
+                      <p className="font-mono text-sm font-bold text-slate-100">
                         {FIX_TABS[2].downloadName}
                       </p>
-                      <p className="text-xs text-[#6b7280] mt-0.5">
+                      <p className="text-xs text-slate-400 mt-0.5">
                         Business &amp; FAQ info for AI answers · Paste into your site header
                       </p>
                     </div>
@@ -2192,16 +2273,16 @@ export default function AeoScannerClient() {
                       <button
                         type="button"
                         onClick={() => void copyFix("jsonLd", result.fixes.jsonLd)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-xs font-semibold text-[#111827] hover:bg-[#f8fafc] transition-colors duration-200 cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-semibold text-slate-100 hover:bg-slate-700 transition-colors duration-200 cursor-pointer"
                       >
                         {copiedTab === "jsonLd" ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
+                            <Check className="h-3.5 w-3.5 text-teal-300" aria-hidden="true" />
                             Copied
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Copy className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
                             Copy
                           </>
                         )}
@@ -2209,7 +2290,7 @@ export default function AeoScannerClient() {
                       <button
                         type="button"
                         onClick={() => downloadFix("jsonLd", result.fixes.jsonLd)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#0f766e] px-3 py-2 text-xs font-semibold text-white hover:bg-[#115e59] transition-colors duration-200 cursor-pointer"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-3 py-2 text-xs font-semibold text-white hover:from-teal-500 hover:to-cyan-500 transition-all duration-200 cursor-pointer"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         {FIX_TABS[2].downloadLabel}
@@ -2217,19 +2298,19 @@ export default function AeoScannerClient() {
                     </div>
                   </div>
 
-                  <div className="relative">
+                  <div className="relative bg-[#0f172a]">
                     <div
                       key={`${result.hostname}-jsonLd`}
                       className={`p-4 pb-8 max-h-[300px] overflow-y-auto ${
                         wrapLines ? "overflow-x-hidden" : "overflow-x-auto"
                       }`}
                     >
-                      <pre className="text-xs sm:text-[13px] font-mono leading-relaxed">
+                      <pre className="text-xs sm:text-[13px] font-mono leading-relaxed text-slate-100">
                         {result.fixes.jsonLd.split("\n").map((line, i) => (
                           <div key={i} className="flex items-start">
                             <span
                               aria-hidden="true"
-                              className="select-none w-8 pr-3 text-right text-[#9ca3af] tabular-nums shrink-0"
+                              className="select-none w-8 pr-3 text-right text-slate-500 tabular-nums shrink-0"
                             >
                               {i + 1}
                             </span>
@@ -2242,12 +2323,12 @@ export default function AeoScannerClient() {
                     </div>
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#f8fafc] to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#0f172a] to-transparent"
                     />
                     {!wrapLines && (
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#f8fafc] to-transparent"
+                        className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#0f172a] to-transparent"
                       />
                     )}
                   </div>
@@ -2258,14 +2339,14 @@ export default function AeoScannerClient() {
             {/* Competitor Visibility Check */}
             <div
               id="citation-gap"
-              className="surface-card rounded-3xl border border-[#e5e7eb] bg-white shadow-[0_1px_2px_rgba(17,24,39,0.04)] overflow-hidden scroll-mt-24"
+              className="surface-card rounded-3xl border border-teal-200/70 ring-1 ring-indigo-500/10 bg-gradient-to-br from-teal-50/70 via-white to-indigo-50/60 overflow-hidden scroll-mt-24"
             >
-              <div className="border-b border-[#e5e7eb] px-5 sm:px-8 py-5">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f766e]">
-                  <Swords className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="border-b border-slate-200/80 px-5 sm:px-8 py-5">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-semibold text-indigo-700">
+                  <Swords className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
                   Competitor Visibility Check
                 </div>
-                <h3 className="mt-1 text-lg sm:text-xl font-bold tracking-tight text-[#111827]">
+                <h3 className="mt-2 text-lg sm:text-xl font-bold tracking-tight text-[#111827]">
                   See when AI recommends a competitor instead of {result.hostname}
                 </h3>
                 <p className="text-sm text-[#4b5563] mt-0.5">
@@ -2317,7 +2398,7 @@ export default function AeoScannerClient() {
                     <button
                       type="submit"
                       disabled={gapLoading || !competitorInput.trim()}
-                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f766e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#115e59] disabled:opacity-60 transition-colors duration-200 cursor-pointer"
+                      className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2.5 text-sm font-semibold text-white hover:from-teal-700 hover:to-cyan-700 shadow-md shadow-teal-600/20 disabled:opacity-60 transition-all duration-200 cursor-pointer"
                     >
                       {gapLoading ? (
                         <>
@@ -2439,24 +2520,24 @@ export default function AeoScannerClient() {
             </div>
 
             {/* Weekly AI Visibility Tracking Banner with Blurred Preview */}
-            <div className="no-print rounded-3xl bg-[#111827] text-white p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="no-print rounded-3xl border border-teal-200/80 ring-1 ring-indigo-500/10 bg-gradient-to-br from-teal-50/70 via-white to-indigo-50/60 p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center shadow-sm">
               <div className="lg:col-span-7 space-y-3">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#5eead4]">
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-semibold text-indigo-700">
+                  <Sparkles className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
                   Weekly AI Visibility Tracking
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold text-[#111827] tracking-tight">
                   Know the moment ChatGPT or Perplexity recommends a rival instead of{" "}
                   {result.hostname}
                 </h3>
-                <p className="text-sm sm:text-[15px] text-[#d1d5db] leading-relaxed">
+                <p className="text-sm sm:text-[15px] text-[#4b5563] leading-relaxed">
                   Automatically test real customer questions every week across ChatGPT, Claude,
                   Gemini, and Perplexity. Spot drops early and export clean PDF reports.
                 </p>
                 <div className="pt-1">
                   <a
                     href="#pricing"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0f766e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0d9488] transition-colors duration-200"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-2.5 text-sm font-semibold text-white hover:from-teal-700 hover:to-cyan-700 shadow-md shadow-teal-600/20 transition-all duration-200"
                   >
                     See Plans
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -2465,10 +2546,10 @@ export default function AeoScannerClient() {
               </div>
 
               {/* Blurred sample preview of paid weekly prompt tracking */}
-              <div className="lg:col-span-5 relative rounded-2xl border border-white/10 bg-white/[0.04] p-4 overflow-hidden">
-                <div className="flex items-center justify-between text-xs text-[#d1d5db] mb-3">
-                  <span className="font-semibold">Weekly Visibility Tracker</span>
-                  <span className="rounded-full border border-[#5eead4]/35 bg-[#5eead4]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#5eead4]">
+              <div className="lg:col-span-5 relative rounded-2xl border border-slate-200/90 bg-white/90 p-4 overflow-hidden shadow-sm">
+                <div className="flex items-center justify-between text-xs text-[#4b5563] mb-3">
+                  <span className="font-semibold text-[#111827]">Weekly Visibility Tracker</span>
+                  <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700">
                     Sample Weekly Report
                   </span>
                 </div>
@@ -2478,24 +2559,24 @@ export default function AeoScannerClient() {
                     {
                       prompt: `"Best alternative to ${result.hostname}?"`,
                       chip: "Competitor recommended",
-                      tone: "bg-rose-500/20 text-rose-200",
+                      tone: "bg-rose-50 text-rose-700 border border-rose-200",
                     },
                     {
                       prompt: `"Top tools for teams evaluating ${result.hostname}"`,
                       chip: "Not mentioned",
-                      tone: "bg-amber-500/20 text-amber-200",
+                      tone: "bg-amber-50 text-amber-800 border border-amber-200",
                     },
                     {
                       prompt: `"Compare pricing & features for ${result.hostname}"`,
                       chip: "Competitor recommended",
-                      tone: "bg-rose-500/20 text-rose-200",
+                      tone: "bg-rose-50 text-rose-700 border border-rose-200",
                     },
                   ].map((item) => (
                     <div
                       key={item.prompt}
-                      className="rounded-xl border border-white/10 bg-white/[0.05] p-3 flex items-center justify-between gap-2"
+                      className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 flex items-center justify-between gap-2"
                     >
-                      <span className="text-xs text-[#e5e7eb] truncate">{item.prompt}</span>
+                      <span className="text-xs text-[#374151] truncate">{item.prompt}</span>
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium shrink-0 ${item.tone}`}>
                         {item.chip}
                       </span>
@@ -2503,8 +2584,8 @@ export default function AeoScannerClient() {
                   ))}
                 </div>
 
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#111827] via-[#111827]/85 to-transparent flex items-end justify-center pb-2.5">
-                  <span className="rounded-full border border-white/15 bg-[#1f2937] px-3 py-1 text-xs font-medium text-[#e5e7eb]">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white via-white/90 to-transparent flex items-end justify-center pb-2.5">
+                  <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
                     Included in Starter &amp; Agency
                   </span>
                 </div>
@@ -2516,7 +2597,7 @@ export default function AeoScannerClient() {
         {/* Pricing Section */}
         <section
           id="pricing"
-          className="no-print border-y border-[#e5e7eb] bg-[#f8fafc] py-16 sm:py-24 px-4 sm:px-6"
+          className="no-print border-y border-slate-200/80 bg-slate-50/80 py-16 sm:py-24 px-4 sm:px-6"
         >
           <div className="mx-auto max-w-[1120px]">
             <div className="max-w-[640px] mx-auto text-center">
@@ -2633,18 +2714,24 @@ export default function AeoScannerClient() {
               ].map((tier) => (
                 <div
                   key={tier.name}
-                  className={`relative rounded-3xl bg-white p-7 sm:p-8 flex flex-col transition-all duration-200 ${
+                  className={`relative rounded-3xl bg-white p-7 sm:p-8 flex flex-col overflow-hidden transition-all duration-200 ${
                     tier.featured
-                      ? "border-2 border-[#0f766e] shadow-[0_12px_36px_rgba(17,24,39,0.08),0_1px_3px_rgba(17,24,39,0.04)]"
+                      ? "border border-teal-200/80 ring-1 ring-teal-500/25 shadow-xl shadow-teal-900/[0.06]"
                       : "border border-[#e5e7eb] hover:shadow-[0_12px_36px_rgba(17,24,39,0.06)]"
                   }`}
                 >
+                  {tier.featured && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-teal-500 via-sky-500 to-indigo-500"
+                    />
+                  )}
                   {/* Equalized header */}
                   <div className="md:min-h-[84px]">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="text-lg font-bold text-[#111827]">{tier.name}</h3>
                       {tier.featured && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#f0fdfa] border border-[#99f6e4] px-2.5 py-1 text-xs font-semibold text-[#0f766e]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-teal-50 to-indigo-50 border border-teal-200/80 px-2.5 py-1 text-xs font-semibold text-teal-800">
                           Most Popular
                         </span>
                       )}
@@ -2696,9 +2783,9 @@ export default function AeoScannerClient() {
                     <button
                       type="button"
                       onClick={() => openTrialModal(tier.id === "agency" ? "agency" : "starter")}
-                      className={`mt-8 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-5 py-3 text-[15px] font-semibold transition-colors duration-200 cursor-pointer ${
+                      className={`mt-8 inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-5 py-3 text-[15px] font-semibold transition-all duration-200 cursor-pointer ${
                         tier.featured
-                          ? "bg-[#0f766e] text-white hover:bg-[#115e59]"
+                          ? "bg-gradient-to-r from-teal-600 to-cyan-600 text-white hover:from-teal-700 hover:to-cyan-700 shadow-md shadow-teal-600/20"
                           : "bg-[#111827] text-white hover:bg-[#1f2937]"
                       }`}
                     >
@@ -2728,7 +2815,7 @@ export default function AeoScannerClient() {
                 <details
                   key={item.question}
                   open={idx === 0}
-                  className="group rounded-2xl border border-[#e5e7eb] bg-white overflow-hidden transition-colors duration-200 hover:border-[#d1d5db]"
+                  className="group rounded-2xl border border-[#e5e7eb] bg-white overflow-hidden transition-all duration-200 hover:border-[#d1d5db] open:border-teal-300 open:shadow-sm"
                 >
                   <summary className="list-none [&::-webkit-details-marker]:hidden flex min-h-[56px] w-full items-center justify-between gap-4 px-5 sm:px-6 py-4 text-left text-[15px] sm:text-base font-semibold text-[#111827] hover:bg-[#f8fafc] transition-colors duration-200 cursor-pointer">
                     <span>{item.question}</span>
